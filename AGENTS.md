@@ -13,8 +13,6 @@ Laravel/Inertia demo app for integration testing and manual verification.
 
 - `.agents/` - Repo-owned agent skills and workflow documentation.
 - `.github/` - CI (`ci.yml`) and Release Please publishing workflows.
-- `_bmad/` - BMAD workflow/config files used to generate project context.
-- `_bmad-output/` - Generated BMAD project context for AI agents.
 - `demo-app/` - Laravel 13 + Inertia 3 + Vue/Vuetify demo application with
   Playwright end-to-end tests in `tests/e2e/`.
 - `docs/` - User-facing package documentation, adapted from InertiaUI Modal's
@@ -340,9 +338,6 @@ dependencies itself.
 - Keep generated outputs such as `dist/`, `demo-app/vendor/`, `node_modules/`,
   and Laravel cache/storage artifacts out of manual edits unless the task
   explicitly targets them.
-- Do not edit `_bmad-output/project-context.md` casually. Update it only when
-  the user asks for BMAD/project-context regeneration or repo-wide agent facts
-  materially change.
 
 ## Extensibility Hooks
 
@@ -381,4 +376,3 @@ dependencies itself.
 - [docs/nested-stacked-modals.md](docs/nested-stacked-modals.md)
 - [docs/headless-mode.md](docs/headless-mode.md)
 - [example/README.md](example/README.md)
-- [_bmad-output/project-context.md](_bmad-output/project-context.md)

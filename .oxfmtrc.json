@@ -15,8 +15,6 @@
         "**/dist/**",
         "**/node_modules/**",
         "demo-app/**",
-        "_bmad/**",
-        "_bmad-output/**",
         ".agents/**",
         "bun.lock"
     ]

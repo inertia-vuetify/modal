@@ -6,7 +6,7 @@
         "browser": true,
         "es2024": true
     },
-    "ignorePatterns": ["**/dist/**", "**/node_modules/**", "demo-app/**", "_bmad/**", ".agents/**"],
+    "ignorePatterns": ["**/dist/**", "**/node_modules/**", "demo-app/**", ".agents/**"],
     "categories": {
         "correctness": "error",
         "suspicious": "warn"
