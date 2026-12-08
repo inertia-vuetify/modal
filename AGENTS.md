@@ -285,7 +285,11 @@ dependencies itself.
 - The package is MIT. Its runtime is derived from InertiaUI Modal (MIT), so
   `LICENSE` carries both notices; keep them when porting more upstream code.
 - Release Please owns release versioning and changelog updates unless the user
-  explicitly requests a release task.
+  explicitly requests a release task. Every changelog type in
+  `release-please-config.json` (including `docs:` and `chore:`) opens or updates
+  a release PR, and merging it publishes to npm. CI on that PR waits as
+  "action_required" until someone approves the run; unapproved runs end as
+  zero-job "failure" when the PR closes, which is not a test failure.
 - npm trusted publishing is bound to the `inertia-vuetify/modal` repository and
   `.github/workflows/release-please.yml`; renaming the workflow file or changing
   `repository.url` in `package.json` breaks publishing.
