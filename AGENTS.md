@@ -12,6 +12,7 @@ Laravel/Inertia demo app for integration testing and manual verification.
 ## Repository Structure
 
 - `.agents/` - Repo-owned agent skills and workflow documentation.
+- `.claude/skills` - Symlink to `.agents/skills` so Claude Code loads them.
 - `.github/` - CI (`ci.yml`) and Release Please publishing workflows.
 - `demo-app/` - Laravel 13 + Inertia 3 + Vue/Vuetify demo application with
   Playwright end-to-end tests in `tests/e2e/`.
