@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.0.3](https://github.com/inertia-vuetify/modal/compare/v3.0.2...v3.0.3) (2026-12-08)
+
+
+### Miscellaneous Chores
+
+* expose repo skills to Claude Code ([501ba84](https://github.com/inertia-vuetify/modal/commit/501ba84cf187b988860459634ca8c3750289e7a1))
+* remove BMAD ([161a887](https://github.com/inertia-vuetify/modal/commit/161a887b9de057bd7f6d3cb1f4c25012301f4c5b))
+* sync bun.lock with peer dependencies ([9ecef84](https://github.com/inertia-vuetify/modal/commit/9ecef84f6ba5b47c5a714732089dc54f81fc2bf8))
+
 ## [3.0.2](https://github.com/inertia-vuetify/modal/compare/v3.0.1...v3.0.2) (2026-10-26)
 
 
