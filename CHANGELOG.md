@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.4](https://github.com/inertia-vuetify/modal/compare/v3.0.3...v3.0.4) (2026-12-08)
+
+
+### Documentation
+
+* note release PR behavior in AGENTS.md ([b12328a](https://github.com/inertia-vuetify/modal/commit/b12328a749c0a1eb99dc8acaab282b4dd663dfed))
+
 ## [3.0.3](https://github.com/inertia-vuetify/modal/compare/v3.0.2...v3.0.3) (2026-12-08)
 
 
