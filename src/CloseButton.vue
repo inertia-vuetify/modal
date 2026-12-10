@@ -12,6 +12,23 @@ const label = () => {
 
     return closeLabel === 'Close' ? t('$vuetify.close') : closeLabel
 }
+
+// A before-close callback may take a while, and a second click must not run it again.
+let closing = false
+
+async function close() {
+    if (closing) {
+        return
+    }
+
+    closing = true
+
+    try {
+        await modal.close('close-button')
+    } finally {
+        closing = false
+    }
+}
 </script>
 
 <template>
@@ -21,6 +38,6 @@ const label = () => {
         variant="text"
         size="small"
         :aria-label="label()"
-        @click="modal.close('close-button')"
+        @click="close"
     />
 </template>
