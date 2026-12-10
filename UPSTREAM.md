@@ -82,7 +82,7 @@ Not supported:
   false)`.
 - A `keepMounted` modal that is reopened with other visit options keeps the
   options of its first visit: `HeadlessModal`'s resolved config does not
-  follow the new visit (seen in 4.0.4, not reported upstream).
+  follow the new visit (inertiaui/modal#320).
 - `setLayoutProps` does not reach layouts with `withModal`
   (inertiaui/modal#305, open).
 - Instant modals: upstream swaps the loading component for the page, which
