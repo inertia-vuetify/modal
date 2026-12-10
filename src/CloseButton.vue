@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getConfig, useModal } from '@inertiaui/modal-vue'
+import { getConfig, useModal } from '@inertiaui/modal-vue/headless'
 import { useLocale } from 'vuetify'
 import { VBtn } from 'vuetify/components/VBtn'
 

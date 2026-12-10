@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { ModalInstance } from '@inertiaui/modal-vue'
+import type { ModalInstance } from '@inertiaui/modal-vue/headless'
 
 // The element that had focus when each modal opened. An instant modal renders twice, because its
 // page replaces its loading panel: the second dialog finds the modal here and takes over.
@@ -7,7 +7,7 @@ const openers = new WeakMap<ModalInstance, HTMLElement | null>()
 </script>
 
 <script setup lang="ts">
-import { useModalStack, type ClosePreventedEvent, type ModalBreakpoint, type ModalContext } from '@inertiaui/modal-vue'
+import { useModalStack, type ClosePreventedEvent, type ModalBreakpoint, type ModalContext } from '@inertiaui/modal-vue/headless'
 import { computed, provide, reactive, ref, useTemplateRef, watch, watchEffect, type CSSProperties } from 'vue'
 import { useDefaults, useDisplay, useRtl, type Anchor } from 'vuetify'
 import { VCard, VCardText } from 'vuetify/components/VCard'

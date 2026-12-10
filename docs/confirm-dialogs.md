@@ -82,7 +82,11 @@ async function startImport() {
 </template>
 ```
 
-The `confirm` prop of the `ModalLink` and `ModalBtn` components asks with a dialog of the original package instead, which has no styles here, as described in [Known Limits](/introduction#known-limits).
+For a link, the `confirm` prop of the `ModalLink` and `ModalBtn` components does the same. It takes the title, or the [options](#options) of the `confirm` function:
+
+```vue
+<ModalBtn href="/imports/create" confirm="Start a new import?">New Import</ModalBtn>
+```
 
 ## Unsaved Changes
 
@@ -111,6 +115,12 @@ The options of a single dialog take precedence over the configuration.
 The dialog is a modal with the `alertdialog` [role](/configuration#role), named and described by its title and description, and without a close button. Focus starts on the cancel button of a confirm dialog, the safe choice, and on the only button of an alert.
 
 It always opens as a modal of the `lg` width, never as a slideover, a fullscreen modal, or a sheet. The `Esc` key and outside clicks always close it, whatever the configuration says. It takes the other options from the [configuration](/configuration) of modals, such as the position and the part classes, and the [Vuetify defaults](/styling#vuetify-defaults) of your modals.
+
+To replace the dialog of both functions, set the `alertDialog` option of the [configuration](/configuration#default-configuration) to a component with a `Modal` at its root. It receives the `title`, `description`, `actionText`, `cancelText` (confirm only), and `variant` props, and calls `resolve(true)` once the user confirms:
+
+```js
+putConfig('alertDialog', MyAlertDialog)
+```
 
 To show something else, such as a form or a list, open a component of your own with the `visitModal` function, as described in [Opening a Component](/programmatic-usage#opening-a-component). The `confirm` and `alert` functions open their dialog in the same way, and resolve with the [result](/close-modal#closing-with-a-result) it closes with.
 

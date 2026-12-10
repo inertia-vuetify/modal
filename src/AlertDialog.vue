@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DialogVariant } from '@inertiaui/modal-vue'
+import type { DialogVariant } from '@inertiaui/modal-vue/headless'
 import { VBtn } from 'vuetify/components/VBtn'
 import Modal from './Modal.vue'
 

@@ -2,11 +2,11 @@
 
 `@inertia-vuetify/modal` is the Vue 3/Vuetify 4 frontend for the
 `inertiaui/modal` Laravel package. It is a presentation layer over the
-published `@inertiaui/modal-vue` 4: the runtime (stack, Inertia integration,
+published `@inertiaui/modal-vue` 4 (its headless entry): the runtime (stack, Inertia integration,
 history, local modals, deferred props, prefetching) is imported and
 re-exported, and this package renders modals, slideovers, and bottom sheets
-with Vuetify. Its own additions are the Vuetify `confirm()`/`alert()` dialogs,
-the loading panel, `ModalBtn`, `dialogProps`/`cardProps`, and scoped Vuetify
+with Vuetify. Its own additions are the Vuetify alert dialog behind
+`confirm()`/`alert()`, the loading panel, `ModalBtn`, `dialogProps`/`cardProps`, and scoped Vuetify
 defaults. This repo also contains a Vite example app and a Laravel/Inertia
 demo app for integration testing and manual verification.
 
@@ -171,17 +171,16 @@ flowchart TD
     Laravel[inertiaui/modal Laravel package]
     Consumer[Consumer Inertia/Vue App]
     PublicAPI[src/index.ts public API]
-    Upstream["@inertiaui/modal-vue (engine, HeadlessModal, ModalRoot, ModalLink)"]
+    Upstream["@inertiaui/modal-vue/headless (engine, HeadlessModal, ModalRoot, ModalLink, confirm/alert)"]
     Modal[Modal.vue]
     ModalContent[ModalContent.vue]
-    Dialogs[dialogs.ts / AlertDialog.vue]
+    Dialogs[AlertDialog.vue / ModalLoading.vue]
     Config[config.ts]
     Vuetify[Vuetify v-dialog/v-card/v-btn]
 
     Consumer --> PublicAPI
     PublicAPI --> Upstream
     PublicAPI --> Modal
-    PublicAPI --> Dialogs
     Upstream <-->|HTTP + _inertiaui_modal| Laravel
     Upstream -->|renders page components| Modal
     Modal --> Upstream
@@ -189,15 +188,16 @@ flowchart TD
     ModalContent --> Vuetify
     Dialogs --> Modal
     Config --> Upstream
+    Config --> Dialogs
 ```
 
-`src/index.ts` re-exports upstream's `HeadlessModal`, `ModalRoot`,
-`withModal`, `ModalLink`, `Deferred`, `WhenVisible`, `InfiniteScroll`,
-`visitModal`, `prefetch`, `flushPrefetchedModals`, `useModal`,
-`useModalStack`, `getConfig`, and all types. Upstream's styled exports
-(`Modal`, the `Modal*` parts, `confirm`, `alert`) are replaced by ours under
-the same names. The engine is a module singleton inside
-`@inertiaui/modal-vue`.
+`src/index.ts` re-exports the headless entry `@inertiaui/modal-vue/headless`:
+`HeadlessModal`, `ModalRoot`, `withModal`, `ModalLink`, `Deferred`,
+`WhenVisible`, `InfiniteScroll`, `visitModal`, `prefetch`,
+`flushPrefetchedModals`, `confirm`, `alert`, `useModal`, `useModalStack`,
+`getConfig`, and all types. The styled exports of upstream's main entry
+(`Modal` and the `Modal*` parts) are ours under the same names. The engine is
+a module singleton that both upstream entries share.
 
 `Modal.vue` wraps upstream's `HeadlessModal`, which renders no DOM. It
 declares only `title`, `description`, `dialogProps`, and `cardProps`; option
@@ -229,10 +229,10 @@ dialog it activates last on top.
 `ModalParts.ts` builds `ModalHeader`, `ModalTitle`, `ModalDescription`, and
 `ModalFooter` on `VCardItem`, `VCardTitle`, `VCardSubtitle`, and
 `VCardActions`; title and description register themselves so the dialog gets
-`aria-labelledby`/`aria-describedby`. `dialogs.ts` opens `AlertDialog.vue`
-with `visitModal` for `confirm()` and `alert()`. `config.ts` sets our
-`confirm` and `ModalLoading.vue` as upstream's `confirm` and `loading` config
-defaults on import, and wraps `putConfig`/`resetConfig` to keep them after an
+`aria-labelledby`/`aria-describedby`. The headless entry has no dialog for
+`confirm()`/`alert()` and no loading panel, so `config.ts` sets
+`AlertDialog.vue` and `ModalLoading.vue` as the `alertDialog` and `loading`
+config defaults on import, and wraps `putConfig`/`resetConfig` to keep them after an
 object-form `putConfig` or a reset. `maxWidth.ts` maps width tokens to pixels;
 unknown tokens fall back to the given default.
 
@@ -320,7 +320,9 @@ package's runtime dependencies itself.
   reformat unrelated changes.
 - Do not remove or rename public exports, props, slots, events, exposed methods,
   or `im-` CSS classes without an explicit breaking-change decision.
-- Import the runtime from `@inertiaui/modal-vue`; do not copy upstream source
+- Import the runtime from `@inertiaui/modal-vue/headless`, never from the main
+  entry: that pulls upstream's styled dialog and `tailwind-merge` into
+  consumer bundles. Do not copy upstream source
   into `src/` or reach into its unpublished internals. When the renderer needs
   something upstream does not export, build it with Vuetify primitives or
   report the gap. `UPSTREAM.md` lists the divergences, unsupported options,
@@ -329,7 +331,7 @@ package's runtime dependencies itself.
 - Keep the public API compatible with `@inertiaui/modal-vue` (export names,
   props, slot props, events, exposed methods). Upstream owns options and
   defaults: do not redeclare option props on `Modal` or add config defaults
-  beyond `confirm` and `loading`.
+  beyond `alertDialog` and `loading`.
 - `example/server.ts` imitates the Laravel package's protocol (page prop
   `_inertiaui_modal`, the `_inertiaui_modal_close` flash, redirects to the
   base URL header). Check the package's PHP source before changing it.
@@ -369,7 +371,7 @@ package's runtime dependencies itself.
   or wrap their root in `ModalRoot`.
 - `getConfig` is upstream's; `putConfig` and `resetConfig` are the wrappers in
   `src/config.ts`.
-- `ModalLink` renders any tag or component (`as`, default slot only);
+- `ModalLink` renders any tag or component (`as`, with every slot);
   `ModalBtn` is the Vuetify button variant with a loading state.
 - `Modal` accepts upstream's `ModalProps` plus `title`, `description`,
   `dialogProps`, and `cardProps`, and the `default`, `header`, and `footer`

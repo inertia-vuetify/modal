@@ -336,8 +336,6 @@ The base page renders on the server. On a direct visit to a modal URL, the serve
 ## Known limits
 
 - `useNativeDialog` has no effect, and `persistent` in `dialog-props` is not supported (use `close-explicitly`).
-- The `confirm` prop of `ModalLink`/`ModalBtn` opens the unstyled Tailwind dialog of the original package; call `confirm()` and then `visitModal()` instead ([inertiaui/modal#318](https://github.com/inertiaui/modal/issues/318)).
-- With `createInertiaApp({ progress: false })`, also set `putConfig('progress', false)` ([inertiaui/modal#317](https://github.com/inertiaui/modal/issues/317)).
 
 See [Known Limits](docs/introduction.md#known-limits) for the full list.
 

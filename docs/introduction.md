@@ -61,13 +61,9 @@ Your routes and controllers stay the same. See [Basic Usage](/basic-usage) for e
 
 The package takes its options from the original package, so the documentation of [Inertia Modal](https://inertiaui.com/inertia-modal/docs) applies to the engine and the server. A few things work differently, because Vuetify renders the dialog:
 
-- `@inertiaui/modal-vue` ships its own dialog and `tailwind-merge` in the same file as its engine, which adds about 33 kB (gzipped) to your bundle that this package doesn't use. A leaner entry is requested in [inertiaui/modal#318](https://github.com/inertiaui/modal/issues/318).
 - The `useNativeDialog` option has no effect.
-- The `confirm` prop of `ModalLink` and `ModalBtn` opens the Tailwind dialog of the original package, which has no styles here. Ask with the [`confirm`](/confirm-dialogs#confirming-before-a-modal-opens) function and open the modal with `visitModal` instead. This is tracked in [inertiaui/modal#318](https://github.com/inertiaui/modal/issues/318).
-- The `loading` slot of `ModalRoot` renders inside the Tailwind dialog of the original package. Pass a component to its `loading` prop or the `loading` config instead.
 - The `portalContainer` of `useModal` stays `null`. Vuetify's menus, selects, and tooltips work inside a modal on their own.
 - `persistent` in [`dialog-props`](/styling#dialog-and-card-props) is not supported. Use [`close-explicitly`](/configuration#close-explicitly) instead.
-- With `createInertiaApp({ progress: false })`, a modal request that takes longer than 250 milliseconds fails in `@inertiaui/modal-vue` 4.0.4. Set `putConfig('progress', false)` as well. This is tracked in [inertiaui/modal#317](https://github.com/inertiaui/modal/issues/317).
 - The breakpoints of [`fullscreen-below`](/configuration#fullscreen-below) and [`sheet-below`](/configuration#sheet-below) are Vuetify's display thresholds, not Tailwind's widths.
 - A [stack style](/configuration#stack) is drawn without measuring the modal in front, so a small modal beneath a larger one doesn't show past it.
 - On a [direct visit](/base-route-url#direct-visits) to a modal whose base page is itself a modal, the modal beneath appears once the one above it closes.

@@ -18,7 +18,7 @@ The package has the following peer dependencies:
 - Vuetify 4.2+
 - `@inertiajs/vue3` and `@inertiajs/core` 3.11+
 
-It installs `@inertiaui/modal-vue` 4.0.4 or later as its own dependency. Tailwind CSS is not required.
+It installs `@inertiaui/modal-vue` 4.1.0 or later as its own dependency. Tailwind CSS is not required.
 
 ## TypeScript Support
 

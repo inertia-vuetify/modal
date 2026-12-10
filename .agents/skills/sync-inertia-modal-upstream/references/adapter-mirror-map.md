@@ -9,16 +9,16 @@ to the `inertiaui/modal` repository.
 | --- | --- |
 | `php/**` | Laravel package: `Inertia::modal`, `closeModal()`, `assertModal` |
 | `common/engine.ts`, `stack.ts`, `request.ts`, `inertia.ts`, `cache.ts`, `setup.ts`, `helpers.ts` | the engine inside `@inertiaui/modal-vue` |
-| `vue/src/HeadlessModal.ts`, `ModalRoot.ts`, `ModalLink.ts`, `Deferred.ts`, `WhenVisible.ts`, `InfiniteScroll.ts`, `context.ts`, `props.ts` | re-exported from `src/index.ts` |
+| `vue/src/headless.ts` (the entry we import), `root.ts`, `HeadlessModal.ts`, `ModalLink.ts`, `Deferred.ts`, `WhenVisible.ts`, `InfiniteScroll.ts`, `context.ts`, `props.ts` | re-exported from `src/index.ts` |
 
 ## Contract the renderer follows
 
 | Upstream | Local |
 | --- | --- |
 | `common/types.ts` (`ModalProps`, `ModalTypeConfig`, events) | read in `src/ModalContent.vue` through `context.config` |
-| `common/config.ts` (defaults, `confirm`, `loading`, `skeleton`) | `src/config.ts` sets the `confirm` and `loading` defaults |
+| `common/config.ts` (defaults, `alertDialog`, `confirm`, `loading`, `skeleton`) | `src/config.ts` sets the `alertDialog` and `loading` defaults |
 | `vue/src/context.ts` (`ModalContext`, slot props, `afterEnter`/`afterLeave`) | `src/Modal.vue`, `src/ModalContent.vue` |
-| `vue/src/inertiauiModal.ts` (export list) | `src/index.ts` |
+| `vue/src/headless.ts`, `vue/src/inertiauiModal.ts` (export lists; a new styled export needs a Vuetify counterpart) | `src/index.ts` |
 
 ## Presentation (behavior only)
 
@@ -29,7 +29,7 @@ to the `inertiaui/modal` repository.
 | `common/classes.ts`, `vue/src/styles.ts` | `im-` classes in `src/ModalContent.vue`; widths in `src/maxWidth.ts` |
 | `vue/src/ModalParts.ts` | `src/ModalParts.ts` |
 | `vue/src/CloseButton.vue` | `src/CloseButton.vue` |
-| `vue/src/AlertDialog.ts`, `common/dialogs.ts` | `src/AlertDialog.vue`, `src/dialogs.ts` |
+| `vue/src/AlertDialog.ts` | `src/AlertDialog.vue` (set as the `alertDialog` config in `src/config.ts`) |
 | `vue/src/ModalLoading.ts` | `src/ModalLoading.vue` |
 
 `src/ModalBtn.vue` has no upstream counterpart.
@@ -46,7 +46,7 @@ to the `inertiaui/modal` repository.
 - `ModalLink` prop or event: nothing; `ModalBtn` forwards attrs. Docs only.
 - Export: `src/index.ts` and the README API section. A styled upstream export
   needs a Vuetify version here instead of a re-export.
-- Text or option of `confirm()`/`alert()`: `src/dialogs.ts`,
+- Option of `confirm()`/`alert()` that reaches the dialog (`AlertDialogProps`):
   `src/AlertDialog.vue`.
 - Dependency range: root and demo `package.json`, demo `resolve.dedupe`.
 

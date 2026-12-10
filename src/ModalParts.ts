@@ -1,4 +1,4 @@
-import { useModal, type ModalPart } from '@inertiaui/modal-vue'
+import { useModal, type ModalPart } from '@inertiaui/modal-vue/headless'
 import { defineComponent, h, inject, onBeforeUnmount, onMounted, type Component, type InjectionKey } from 'vue'
 import { VCardActions, VCardItem, VCardSubtitle, VCardTitle } from 'vuetify/components/VCard'
 

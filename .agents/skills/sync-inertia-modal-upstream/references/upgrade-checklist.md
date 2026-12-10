@@ -12,10 +12,11 @@ in `adapter-mirror-map.md`.
   stack behavior users would expect here too?
 - Did `ModalRoot` change how `loading` and `skeleton` are resolved?
 - Did `confirm()`/`alert()` gain options or config texts?
-- Did the export list in `vue/src/inertiauiModal.ts` change?
+- Did the export list of the headless entry (`vue/src/headless.ts`) or of the
+  main entry (`vue/src/inertiauiModal.ts`, for new styled exports) change?
 - Did the Laravel package change responses, redirects, or flash keys that
   `example/server.ts` imitates?
-- Did upstream close a gap listed in `UPSTREAM.md` (#317, #318)?
+- Did upstream close a gap listed in `UPSTREAM.md`?
 - Did `vue/package.json` change Inertia or Vue ranges?
 
 ## Metadata Checks
@@ -24,7 +25,8 @@ in `adapter-mirror-map.md`.
   `vuetify`, and `@inertiajs/*` external.
 - Demo `resolve.dedupe` covers the same packages, and lockfiles hold one copy
   of each: the engine's stack is a module singleton.
-- `dist/` contains no upstream code.
+- `dist/` contains no upstream code and imports only
+  `@inertiaui/modal-vue/headless`.
 - `src/index.ts` exports every upstream export name.
 
 ## Verification Commands

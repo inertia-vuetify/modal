@@ -41,7 +41,7 @@
     "@inertiajs/vue3": "^3.11.0"
   },
   "dependencies": {
-    "@inertiaui/modal-vue": "^4.0.4"
+    "@inertiaui/modal-vue": "^4.1.0"
   },
   "devDependencies": {
     "@inertiajs/core": "^3.11.0",

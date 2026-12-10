@@ -28,7 +28,7 @@
     },
     "dependencies": {
         "@inertiajs/vue3": "^3.11.0",
-        "@inertiaui/modal-vue": "^4.0.4",
+        "@inertiaui/modal-vue": "^4.1.0",
         "@mdi/font": "^7.4.47",
         "@vitejs/plugin-vue": "^6.0.10",
         "concurrently": "^10.0.6",

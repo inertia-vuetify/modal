@@ -52,7 +52,7 @@ h(ModalRoot, null, {
 
 ## Loading Panel
 
-The `loading` prop of `ModalRoot` takes a component for the [loading panel](/configuration#loading-panel) of instant modals, and takes precedence over the `loading` configuration option.
+The `loading` prop of `ModalRoot` takes a component for the [loading panel](/configuration#loading-panel) of instant modals, and takes precedence over the `loading` configuration option. The `loading` slot of `ModalRoot` is the loading panel itself, so give its content a `Modal` at its root.
 
 ## Server-Side Rendering
 
