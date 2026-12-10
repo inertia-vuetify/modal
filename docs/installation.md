@@ -1,14 +1,14 @@
 # Installation
 
-Install the InertiaUI Modal Laravel package, then this Vuetify frontend from npm. It replaces `@inertiaui/modal-vue` and keeps its API, so don't install both.
+Install the Inertia Modal Laravel package with Composer, then this package from npm.
 
 ## Composer Installation
 
 ```bash
-composer require inertiaui/modal
+composer require inertiaui/modal:^4.0.0
 ```
 
-After installing the Composer package, install the Vuetify frontend from npm.
+The Composer package also contains the original Vue and React packages. You don't need to link them into your project: this package installs `@inertiaui/modal-vue` as its own dependency. A second copy would keep its own modal stack, so import everything from `@inertia-vuetify/modal`.
 
 ## NPM Installation
 
@@ -18,31 +18,45 @@ npm install @inertia-vuetify/modal
 
 ## Inertia.js Configuration
 
-Inertia Modal requires a *root*-component to be mounted in your app. You can do this in the main `app.js` file where you initialize your Inertia app using the `createInertiaApp` function. You only need to change the render function to include the `renderApp` method and pass the `App` component and `props` object to it.
+Inertia Modal hooks into your Inertia app through the `withApp` option of `createInertiaApp`. Install Vuetify in that function, then call the `withModal` function from the package:
 
 ```js
-import { createApp } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
-import { renderApp } from '@inertia-vuetify/modal'
+import { withModal } from '@inertia-vuetify/modal' // [!code ++]
 import { createVuetify } from 'vuetify'
 
 createInertiaApp({
-    setup({ el, App, props, plugin }) {
-        createApp({ render: renderApp(App, props) })
-            .use(plugin)
-            .use(createVuetify())
-            .mount(el)
-    }
+    withApp(app, options) {
+        app.use(createVuetify())
+        withModal(app, options) // [!code ++]
+    },
 })
 ```
 
-If you need more refined control over the mounting process, you should check out the [Custom App Mounting](/custom-app-mounting.md) documentation.
+The `withModal` function sets up the modals only, so the function you pass to `withApp` installs Vuetify as well.
+
+Modals render next to your pages, inside Inertia's app. Anything you install on the app, such as Vuetify or another Vue plugin, reaches the modals as well. A provider in a persistent layout doesn't, as the modals render outside the layout.
+
+Inertia accepts either `withApp` or a `setup` function, not both. To mount the app with your own `setup` function, use the `ModalRoot` component, as described in [Custom App Mounting](/custom-app-mounting).
 
 ## Vuetify Configuration
 
-The package renders with Vuetify components, so no Tailwind setup or stylesheet import is required. The close button uses Vuetify's `$close` icon alias and `$vuetify.close` locale message, so it follows your configured icon set and language.
+The package renders with Vuetify components and ships no stylesheet, so there is nothing to import besides Vuetify's own styles. The close button uses Vuetify's `$close` icon alias and the `$vuetify.close` locale message, so it follows your icon set and language. See [Styling](/styling) to change the look of the modals.
 
-For server-side rendering, let Vite bundle Vuetify and this package and pass `ssr: true` to Vuetify:
+## Server-Side Rendering
+
+The `withApp` option also runs during server-side rendering, so `withModal` covers SSR as well. Pass `ssr: true` to Vuetify on the server:
+
+```js
+createInertiaApp({
+    withApp(app, options) {
+        app.use(createVuetify({ ssr: options.ssr }))
+        withModal(app, options)
+    },
+})
+```
+
+Vuetify components import their own CSS, so let Vite bundle Vuetify and this package into the SSR build:
 
 ```js
 // vite.config.js
@@ -53,9 +67,4 @@ export default defineConfig({
 })
 ```
 
-```js
-// ssr.js
-createSSRApp({ render: renderApp(App, props) })
-    .use(plugin)
-    .use(createVuetify({ ssr: true }))
-```
+On a direct visit to a modal URL, the server renders the [skeleton](/base-route-url#skeleton), and the modal opens once the page hydrates in the browser.

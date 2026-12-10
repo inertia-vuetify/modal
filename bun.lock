@@ -4,11 +4,11 @@
   "workspaces": {
     "": {
       "dependencies": {
-        "@inertiaui/vanilla": "^1.5.0",
+        "@inertiaui/modal-vue": "^4.0.4",
       },
       "devDependencies": {
-        "@inertiajs/core": "^3.9.1",
-        "@inertiajs/vue3": "^3.9.1",
+        "@inertiajs/core": "^3.11.0",
+        "@inertiajs/vue3": "^3.11.0",
         "@mdi/font": "^7.4.47",
         "@vitejs/plugin-vue": "^6.0.10",
         "@vitest/browser-playwright": "^5.0.5",
@@ -25,8 +25,8 @@
         "vuetify": "^4.3.0",
       },
       "peerDependencies": {
-        "@inertiajs/core": "^3.0.0",
-        "@inertiajs/vue3": "^3.0.0",
+        "@inertiajs/core": "^3.11.0",
+        "@inertiajs/vue3": "^3.11.0",
         "vue": "^3.5.0",
         "vuetify": "^4.2.0",
       },
@@ -43,11 +43,13 @@
 
     "@blazediff/core": ["@blazediff/core@1.10.0", "", {}, "sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ=="],
 
-    "@inertiajs/core": ["@inertiajs/core@3.9.1", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "es-toolkit": "^1.33.0", "laravel-precognition": "^2.1.0" }, "peerDependencies": { "axios": "^1.15.2" }, "optionalPeers": ["axios"] }, "sha512-ScLQZ1/KXlvmqCEJMEZABSK5updJZIli1kaG/coWXpWMmpSLsazSJkR7esITYp7X5vTgrOGNIrcRmdMp/GQ0NA=="],
+    "@inertiajs/core": ["@inertiajs/core@3.11.0", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "es-toolkit": "^1.33.0", "laravel-precognition": "^2.1.1" }, "peerDependencies": { "axios": "^1.15.2" }, "optionalPeers": ["axios"] }, "sha512-YDqkKHsTiDUKofVzE3p6IduuU1u0ZwmheSpk2AZP6Eig3ZwhTlchDiLbUhFUCd138naqlhjRh2rTxIXeKrnmOQ=="],
 
-    "@inertiajs/vue3": ["@inertiajs/vue3@3.9.1", "", { "dependencies": { "@inertiajs/core": "3.9.1", "es-toolkit": "^1.33.0", "laravel-precognition": "^2.1.0" }, "peerDependencies": { "vue": "^3.0.0" } }, "sha512-pISiTjoCm86xHFMdG7QhkzKXrX3fMf9Ihgst08xalxv4pOzwQ5L/Hw/RnOzrqO34waykPEWgAr34nyo2IQ80mg=="],
+    "@inertiajs/vue3": ["@inertiajs/vue3@3.11.0", "", { "dependencies": { "@inertiajs/core": "3.11.0", "es-toolkit": "^1.33.0", "laravel-precognition": "^2.1.1" }, "peerDependencies": { "@laravel/echo-vue": "^2.0.0", "vue": "^3.0.0" }, "optionalPeers": ["@laravel/echo-vue"] }, "sha512-O1NnujzskjOWOI4OlGmZfNbpkzzO/PvHGQyMv2de6ntwc2UZvFHUa0UoGOgqV3bjJINMdjJdaU+mOkNPATVERQ=="],
 
-    "@inertiaui/vanilla": ["@inertiaui/vanilla@1.5.0", "", {}, "sha512-pNJWtOYpSLZzefNYeCEsCoZvd6N0o05HJOqITLDIReBfZS6TOGzKabNFHSL2WM+HlgyqnG6RHpzBilvEuM2HpQ=="],
+    "@inertiaui/modal-vue": ["@inertiaui/modal-vue@4.0.4", "", { "dependencies": { "@inertiaui/vanilla": "^1.15.0", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "@inertiajs/core": "^3.11.0", "@inertiajs/vue3": "^3.11.0", "vue": "^3.5.0" } }, "sha512-lni+8f4HOYVSBxhfjBWz6iEn7IVWDP2cAERllYkxUTYba507PwMCqihX2L6RKZVxd+Hj4PZL2PPsj9xpJXUfkw=="],
+
+    "@inertiaui/vanilla": ["@inertiaui/vanilla@1.15.1", "", {}, "sha512-F9iAg5fumfTekaPw9Er7Kjv2KKxzH3Gd6ls5c9JjP/gjNVZM9bQ1sga0to+cm+jvRnqtWmFvx0fHE+aRBUlpsg=="],
 
     "@jridgewell/resolve-uri": ["@jridgewell/resolve-uri@3.1.2", "", {}, "sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw=="],
 
@@ -356,6 +358,8 @@
     "source-map-js": ["source-map-js@1.2.2", "", {}, "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="],
 
     "std-env": ["std-env@4.3.0", "", {}, "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag=="],
+
+    "tailwind-merge": ["tailwind-merge@3.7.3", "", {}, "sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ=="],
 
     "tinybench": ["tinybench@6.2.2", "", {}, "sha512-nIZ2N2dFpjBsg2hgitKu7mA+FvsIJuGJOwysRngmVRRmWgR/UyPjwJj8c/fT/dhm8EkHnF5EOogRf+0Z2qrimA=="],
 

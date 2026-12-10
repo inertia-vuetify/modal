@@ -37,15 +37,15 @@
   "peerDependencies": {
     "vue": "^3.5.0",
     "vuetify": "^4.2.0",
-    "@inertiajs/core": "^3.0.0",
-    "@inertiajs/vue3": "^3.0.0"
+    "@inertiajs/core": "^3.11.0",
+    "@inertiajs/vue3": "^3.11.0"
   },
   "dependencies": {
-    "@inertiaui/vanilla": "^1.5.0"
+    "@inertiaui/modal-vue": "^4.0.4"
   },
   "devDependencies": {
-    "@inertiajs/core": "^3.9.1",
-    "@inertiajs/vue3": "^3.9.1",
+    "@inertiajs/core": "^3.11.0",
+    "@inertiajs/vue3": "^3.11.0",
     "@mdi/font": "^7.4.47",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/browser-playwright": "^5.0.5",

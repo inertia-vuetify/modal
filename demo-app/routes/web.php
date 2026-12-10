@@ -17,7 +17,7 @@ Route::put('/profile', function (Request $request) {
         'bio' => ['nullable', 'string', 'max:1000'],
     ]);
 
-    return back();
+    return back()->closeModal();
 })->name('profile.update');
 
 Route::get('/nested', fn () => Inertia::modal('Nested')->baseRoute('home'))->name('nested');
@@ -34,3 +34,9 @@ Route::get('/stats', fn () => Inertia::modal('Stats', [
 ])->baseRoute('home'))->name('stats');
 
 Route::get('/long', fn () => Inertia::modal('Long')->baseRoute('home'))->name('long');
+
+Route::get('/slow', function () {
+    usleep(700_000);
+
+    return Inertia::modal('Long')->baseRoute('home');
+})->name('slow');

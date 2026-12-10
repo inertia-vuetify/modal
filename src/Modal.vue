@@ -1,119 +1,49 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, type PropType } from 'vue'
-import HeadlessModal from './HeadlessModal.vue'
+import { HeadlessModal, type HeadlessModalSlotProps, type ModalRef } from '@inertiaui/modal-vue'
+import { useTemplateRef } from 'vue'
 import ModalContent from './ModalContent.vue'
-import type { BeforeClose, Fullscreen, MaxWidth, ModalPosition, ModalSlotProps, ReloadOptions, SlideoverPosition } from './types'
 
-// Upstream props default to null so unset ones fall back to the global config.
-const props = defineProps({
-    name: String,
-    slideover: { type: Boolean, default: null },
-    closeButton: { type: Boolean, default: null },
-    closeExplicitly: { type: Boolean, default: null },
-    closeOnClickOutside: { type: Boolean, default: null },
-    maxWidth: { type: String as PropType<MaxWidth>, default: null },
-    paddingClasses: { type: [Boolean, String] as PropType<string | false>, default: null },
-    panelClasses: { type: [Boolean, String] as PropType<string | false>, default: null },
-    position: { type: String as PropType<ModalPosition | SlideoverPosition>, default: null },
-    title: String,
-    fullscreen: { type: [Boolean, String, Number] as PropType<Fullscreen>, default: null },
-    beforeClose: Function as PropType<BeforeClose>,
-    dialogProps: Object as PropType<Record<string, unknown>>,
-    cardProps: Object as PropType<Record<string, unknown>>,
-})
+// The modal options, `name`, `keepMounted`, and listeners go to HeadlessModal as attributes, so
+// the original package stays the owner of the option list.
+defineOptions({ inheritAttrs: false })
 
-const emit = defineEmits<{
-    'after-leave': []
-    blur: []
-    close: []
-    focus: []
-    success: []
+defineProps<{
+    title?: string
+    description?: string
+    dialogProps?: Record<string, unknown>
+    cardProps?: Record<string, unknown>
 }>()
 
 defineSlots<{
-    default?(props: ModalSlotProps): unknown
-    title?(props: ModalSlotProps): unknown
-    actions?(props: ModalSlotProps): unknown
+    default?(props: HeadlessModalSlotProps): unknown
+    header?(props: HeadlessModalSlotProps): unknown
+    footer?(props: HeadlessModalSlotProps): unknown
 }>()
 
-const headlessProps = computed(() => ({
-    name: props.name,
-    slideover: props.slideover,
-    closeButton: props.closeButton,
-    closeExplicitly: props.closeExplicitly,
-    closeOnClickOutside: props.closeOnClickOutside,
-    maxWidth: props.maxWidth,
-    paddingClasses: props.paddingClasses,
-    panelClasses: props.panelClasses,
-    position: props.position,
-    fullscreen: props.fullscreen,
-}))
+const headless = useTemplateRef<ModalRef>('headless')
 
-const modal = useTemplateRef<InstanceType<typeof HeadlessModal>>('modal')
-
-defineExpose({
-    afterLeave: () => modal.value?.afterLeave(),
-    close: () => modal.value?.close(),
-    emit: (event: string, ...args: unknown[]) => modal.value?.emit(event, ...args),
-    getChildModal: () => modal.value?.getChildModal(),
-    getParentModal: () => modal.value?.getParentModal(),
-    reload: (options?: ReloadOptions) => modal.value?.reload(options),
-    setOpen: (open: boolean) => modal.value?.setOpen(open),
-
-    get config() {
-        return modal.value?.config
-    },
-    get id() {
-        return modal.value?.id
-    },
-    get index() {
-        return modal.value?.index
-    },
-    get isOpen() {
-        return modal.value?.isOpen
-    },
-    get modalContext() {
-        return modal.value?.modalContext
-    },
-    get onTopOfStack() {
-        return modal.value?.onTopOfStack
-    },
-    get shouldRender() {
-        return modal.value?.shouldRender
-    },
-})
+// Exposes what HeadlessModal exposes, read when accessed.
+defineExpose(
+    new Proxy({} as ModalRef, {
+        get: (_, key) => Reflect.get(headless.value ?? {}, key),
+        has: (_, key) => Reflect.has(headless.value ?? {}, key),
+    }),
+)
 </script>
 
 <template>
-    <HeadlessModal
-        ref="modal"
-        v-bind="headlessProps"
-        v-slot="slotProps"
-        @success="emit('success')"
-        @close="emit('close')"
-        @focus="emit('focus')"
-        @blur="emit('blur')"
-    >
-        <ModalContent
-            :key="slotProps.id"
-            :modal-context="slotProps.modalContext"
-            :config="slotProps.config"
-            :title
-            :before-close
-            :dialog-props
-            :card-props
-            @after-leave="emit('after-leave')"
-        >
-            <template #default="{ requestClose }">
-                <slot v-bind="{ ...slotProps, requestClose }" />
+    <HeadlessModal ref="headless" v-bind="$attrs" v-slot="slotProps">
+        <ModalContent :key="slotProps.id" :context="slotProps.modalContext" :title :description :dialog-props :card-props>
+            <template v-if="$slots.default" #default>
+                <slot v-bind="slotProps" />
             </template>
 
-            <template v-if="$slots.title" #title="{ requestClose }">
-                <slot name="title" v-bind="{ ...slotProps, requestClose }" />
+            <template v-if="$slots.header" #header>
+                <slot name="header" v-bind="slotProps" />
             </template>
 
-            <template v-if="$slots.actions" #actions="{ requestClose }">
-                <slot name="actions" v-bind="{ ...slotProps, requestClose }" />
+            <template v-if="$slots.footer" #footer>
+                <slot name="footer" v-bind="slotProps" />
             </template>
         </ModalContent>
     </HeadlessModal>

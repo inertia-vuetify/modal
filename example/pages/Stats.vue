@@ -21,7 +21,7 @@ defineProps<{ total: number; time: string; breakdown?: { role: string; count: nu
             </div>
         </Deferred>
 
-        <template #actions="{ reload }">
+        <template #footer="{ reload }">
             <v-btn prepend-icon="mdi-refresh" @click="reload()">Refresh</v-btn>
         </template>
     </Modal>

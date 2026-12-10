@@ -10,8 +10,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "inertiajs/inertia-laravel": "^3.5",
-        "inertiaui/modal": "^3.1",
+        "inertiajs/inertia-laravel": "^3.8",
+        "inertiaui/modal": "^4.0",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.23"

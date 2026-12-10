@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
-import { Modal, ModalBtn } from '../../src'
+import { Modal, ModalBtn, useModal } from '../../src'
 import type { User } from '../server'
 
 const props = defineProps<{ user?: User }>()
@@ -19,25 +19,31 @@ function submit() {
     }
 }
 
-function confirmDiscard() {
-    return !form.isDirty || confirm('Discard your changes?')
-}
+// Asks before unsaved changes get lost: on close, Back, a visit to another page, and a reload.
+useModal()?.guard(() => form.isDirty, 'Discard your changes?')
 </script>
 
 <template>
-    <Modal :title="user ? 'Edit user' : 'New user'" :slideover="!!user" :before-close="confirmDiscard">
+    <Modal :title="user ? 'Edit user' : 'New user'" :slideover="!!user">
         <v-form id="user-form" @submit.prevent="submit">
             <v-text-field v-model="form.name" label="Name" :error-messages="form.errors.name" />
             <v-text-field v-model="form.email" label="Email" type="email" :error-messages="form.errors.email" />
             <v-text-field v-model="form.role" label="Role" readonly>
                 <template #append-inner>
-                    <ModalBtn href="/roles" variant="text" size="small" @picked="(role: string) => (form.role = role)">Change</ModalBtn>
+                    <ModalBtn
+                        href="/roles"
+                        variant="text"
+                        size="small"
+                        @close="({ result }: { result?: string }) => result && (form.role = result)"
+                    >
+                        Change
+                    </ModalBtn>
                 </template>
             </v-text-field>
         </v-form>
 
-        <template #actions="{ requestClose }">
-            <v-btn variant="text" @click="requestClose">Cancel</v-btn>
+        <template #footer="{ close }">
+            <v-btn variant="text" @click="close">Cancel</v-btn>
             <v-btn type="submit" form="user-form" color="primary" :loading="form.processing">Save</v-btn>
         </template>
     </Modal>

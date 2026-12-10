@@ -18,7 +18,7 @@ defineProps<{ time: string; visits?: number }>();
             <p class="mt-4">{{ visits }} visits</p>
         </Deferred>
 
-        <template #actions="{ reload }">
+        <template #footer="{ reload }">
             <v-btn prepend-icon="mdi-refresh" @click="reload({ only: ['time'] })">Refresh</v-btn>
         </template>
     </Modal>

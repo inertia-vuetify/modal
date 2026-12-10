@@ -27,8 +27,8 @@
         "vue-tsc": "^3.3.13"
     },
     "dependencies": {
-        "@inertiajs/vue3": "^3.9.1",
-        "@inertiaui/vanilla": "^1.5.0",
+        "@inertiajs/vue3": "^3.11.0",
+        "@inertiaui/modal-vue": "^4.0.4",
         "@mdi/font": "^7.4.47",
         "@vitejs/plugin-vue": "^6.0.10",
         "concurrently": "^10.0.6",

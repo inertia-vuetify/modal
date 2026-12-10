@@ -1,13 +1,14 @@
 # Project Overview
 
-`@inertia-vuetify/modal` is a Vue 3/Vuetify 4 frontend for the
-`inertiaui/modal` Laravel package. It owns its modal runtime (stack, Inertia
-integration, local modals, deferred props, prefetching), originally ported from
-`@inertiaui/modal-vue` 3.1.2 and kept API-compatible with it, and renders
-modals, slideovers, and bottom sheets with Vuetify. Vuetify-native extras
-include the card layout, responsive fullscreen, `before-close`, `ModalBtn`,
-and scoped Vuetify defaults. This repo also contains a Vite example app and a
-Laravel/Inertia demo app for integration testing and manual verification.
+`@inertia-vuetify/modal` is the Vue 3/Vuetify 4 frontend for the
+`inertiaui/modal` Laravel package. It is a presentation layer over the
+published `@inertiaui/modal-vue` 4: the runtime (stack, Inertia integration,
+history, local modals, deferred props, prefetching) is imported and
+re-exported, and this package renders modals, slideovers, and bottom sheets
+with Vuetify. Its own additions are the Vuetify `confirm()`/`alert()` dialogs,
+the loading panel, `ModalBtn`, `dialogProps`/`cardProps`, and scoped Vuetify
+defaults. This repo also contains a Vite example app and a Laravel/Inertia
+demo app for integration testing and manual verification.
 
 ## Repository Structure
 
@@ -21,7 +22,7 @@ Laravel/Inertia demo app for integration testing and manual verification.
 - `example/` - Static demo site, deployed to Cloudflare Pages: an Inertia app
   whose backend `example/server.ts` fakes in the browser.
 - `src/` - Published TypeScript package source and public exports.
-- `tests/unit/` - Vitest tests that run in Node.
+- `tests/unit/` - Vitest tests that run in Node (`getMaxWidth`, SSR render).
 - `tests/browser/` - Vitest browser-mode tests that run in headless Chromium.
 - `bun.lock` - Root Bun lockfile for the package workspace.
 - `package.json` - Package metadata, npm exports, peer deps, and build scripts.
@@ -140,7 +141,7 @@ npm run test:e2e
   declarations from them; do not hand-write `.d.ts` files.
 - Use ESM syntax and preserve `"type": "module"` in root `package.json`.
 - Treat `src/index.ts` as the public API; new public helpers/components need an
-  explicit export there. Shared public types live in `src/types.ts`.
+  explicit export there. Types come from `@inertiaui/modal-vue`.
 - Import Vuetify components explicitly (`vuetify/components/VDialog`) and use
   PascalCase tags in package SFCs. The built `dist` cannot rely on global
   registration or `vite-plugin-vuetify` auto-imports in consumer apps.
@@ -170,109 +171,122 @@ flowchart TD
     Laravel[inertiaui/modal Laravel package]
     Consumer[Consumer Inertia/Vue App]
     PublicAPI[src/index.ts public API]
-    Stack[modalStack.ts]
-    Root[ModalRoot.vue / ModalRenderer.vue]
-    Headless[HeadlessModal.vue]
-    Link[ModalLink.vue / ModalBtn.vue]
+    Upstream["@inertiaui/modal-vue (engine, HeadlessModal, ModalRoot, ModalLink)"]
     Modal[Modal.vue]
     ModalContent[ModalContent.vue]
+    Dialogs[dialogs.ts / AlertDialog.vue]
     Config[config.ts]
     Vuetify[Vuetify v-dialog/v-card/v-btn]
 
     Consumer --> PublicAPI
-    PublicAPI --> Root
-    PublicAPI --> Link
+    PublicAPI --> Upstream
     PublicAPI --> Modal
-    Root --> Stack
-    Link --> Stack
-    Stack <-->|HTTP + _inertiaui_modal| Laravel
-    Modal --> Headless
-    Headless --> Stack
-    Headless --> Config
+    PublicAPI --> Dialogs
+    Upstream <-->|HTTP + _inertiaui_modal| Laravel
+    Upstream -->|renders page components| Modal
+    Modal --> Upstream
     Modal --> ModalContent
     ModalContent --> Vuetify
-    Link --> Vuetify
+    Dialogs --> Modal
+    Config --> Upstream
 ```
 
-The runtime files keep the names of their `@inertiaui/modal-vue` originals
-(`modalStack.ts`, `ModalRoot.vue`, `ModalRenderer.vue`, `HeadlessModal.vue`,
-`ModalLink.vue`, `Deferred.vue`, `WhenVisible.vue`, `cache.ts`, `helpers.ts`,
-`useModal.ts`, `config.ts`) so upstream changes can be diffed file by file;
-`app.ts` holds `renderApp`/`withInertiaModal`. `modalStack.ts` owns the stack
-of `ModalInstance`s, requests modals and partial reloads over Inertia's `http`
-client with the `X-Inertia*` and `X-InertiaUI-Modal*` headers, loads deferred
-props, caches prefetches, and pushes navigate-mode URLs. `ModalRoot.vue` opens
-modals that arrive in a page's `_inertiaui_modal` prop, closes them on
-navigation or when a non-GET visit finishes on a page without one, and adds the
-base-URL header to Inertia requests (browser only). `HeadlessModal.vue`
-resolves each modal's config (props, then visit config, then `config.ts`
-defaults) and exposes the public slot props and methods.
+`src/index.ts` re-exports upstream's `HeadlessModal`, `ModalRoot`,
+`withModal`, `ModalLink`, `Deferred`, `WhenVisible`, `InfiniteScroll`,
+`visitModal`, `prefetch`, `flushPrefetchedModals`, `useModal`,
+`useModalStack`, `getConfig`, and all types. Upstream's styled exports
+(`Modal`, the `Modal*` parts, `confirm`, `alert`) are replaced by ours under
+the same names. The engine is a module singleton inside
+`@inertiaui/modal-vue`.
 
-`Modal.vue` wraps `HeadlessModal` and adds `title`, `beforeClose`,
-`dialogProps`, `cardProps`, and the `title`/`actions` slots. `ModalContent.vue`
-renders one `v-dialog` + `v-card` for every variant: `closeExplicitly` →
-`persistent` (top modal only), `position` → `location`, `maxWidth` →
-`max-width`, `fullscreen` → `fullscreen` via `useDisplay`, and only the top
-modal gets a scrim. Slideovers are full-height dialogs on a physical side
-(RTL-aware) or bottom sheets, animated by `src/transitions.ts`. Centered modals
-pass the opening element as the dialog `target`, so Vuetify's transition grows
-from it. The content area scrolls while the optional header, close button,
-and actions stay put. User-initiated closes go through `requestClose`, which
-runs `beforeClose` and bounces the dialog when vetoed; `close()` bypasses it.
-It calls `modalContext.afterLeave` from the dialog's `after-leave`, provides
-`modalContext` so local modal content can call `useModal()`, scopes
-`InertiaModal` Vuetify defaults, marks the configured `appElement`
-`aria-hidden` while open, and returns focus to the opening element. Vuetify's
-own scroll blocking and focus trap are used.
+`Modal.vue` wraps upstream's `HeadlessModal`, which renders no DOM. It
+declares only `title`, `description`, `dialogProps`, and `cardProps`; option
+props and listeners reach `HeadlessModal` through attrs, so upstream owns the
+option list (`index.ts` types them for consumers). It forwards the slot props
+to the `default`, `header`, and `footer` slots and exposes a proxy to
+`HeadlessModal`'s ref.
 
-`config.ts` owns the defaults (Vuetify classes, `fullscreen: 'sm'` for modals)
-and maps max-width tokens to Tailwind's widths and modal positions to Vuetify
-locations; unknown max-width tokens intentionally fall back to `2xl`.
+`ModalContent.vue` renders one `VDialog` + `VCard` for every variant, keyed by
+modal. The dialog's model is controlled by `context.isOpen`: Escape and
+outside clicks arrive as `update:modelValue(false)` and go through `dismiss`,
+which applies `closeExplicitly`/`closeOnEscape`/`closeOnClickOutside`, calls
+`close(reason)`, and bounces the dialog (`animateClick`) with a
+`close-prevented` event when the close is refused. `after-enter` calls
+`context.afterEnter()` and `after-leave` calls `context.afterLeave()`; the
+engine removes a modal from the stack only after `afterLeave()`. Layout
+(position, slideover edge with RTL flip, `maxWidth`, fullscreen, sheet),
+stack styles, swipe, portal, focus, and ARIA are derived from the resolved
+config. Slideovers and sheets slide with `transitions.ts`; centered modals use
+Vuetify's dialog transition from the opening element.
+
+Two engine behaviors need care there. An `instant` modal renders twice,
+because upstream swaps the loading component for the page: the second dialog
+finds the modal in the module-level `openers` map, skips its entrance, and
+pins the scrim. A modal the engine inserts beneath open ones stays inactive
+(`ready`) until nothing shown is open above it, because Vuetify puts the
+dialog it activates last on top.
+
+`ModalParts.ts` builds `ModalHeader`, `ModalTitle`, `ModalDescription`, and
+`ModalFooter` on `VCardItem`, `VCardTitle`, `VCardSubtitle`, and
+`VCardActions`; title and description register themselves so the dialog gets
+`aria-labelledby`/`aria-describedby`. `dialogs.ts` opens `AlertDialog.vue`
+with `visitModal` for `confirm()` and `alert()`. `config.ts` sets our
+`confirm` and `ModalLoading.vue` as upstream's `confirm` and `loading` config
+defaults on import, and wraps `putConfig`/`resetConfig` to keep them after an
+object-form `putConfig` or a reset. `maxWidth.ts` maps width tokens to pixels;
+unknown tokens fall back to the given default.
 
 The root library build outputs one ESM bundle to `dist/` with no CSS and keeps
-Vue, Vuetify, `@inertiajs/*`, and `@inertiaui/vanilla` external; `vue-tsc` then
+Vue, Vuetify, `@inertiajs/*`, and `@inertiaui/*` external; `vue-tsc` then
 writes declarations to `dist/`, which serve both `.` and `./src` exports. The
 demo app aliases `@inertia-vuetify/modal` to `../src/index.ts` (and
-`tsconfig` `paths` to the same file), dedupes Vue/Vuetify/Inertia/vanilla
-imports to its own `node_modules`, and must declare the package's runtime
-dependencies itself.
+`tsconfig` `paths` to the same file), dedupes Vue/Vuetify/Inertia and
+`@inertiaui/modal-vue` to its own `node_modules`, and must declare the
+package's runtime dependencies itself.
 
 ## Testing Strategy
 
 - Minimum verification for package source/export changes: `bun run lint`,
   `bun run typecheck`, `bun run test`, and `bun run build`.
-- `tests/unit/` covers config, helpers, the modal stack (with Inertia's `http`
-  client mocked), and `ModalRoot`'s router handling (rendered with
-  `renderToString`, router events replayed by hand).
-- `tests/browser/` mounts real Vuetify dialogs in headless Chromium with real
-  transitions (`stubs: { transition: false }`), keyboard, and pointer events,
-  and drives local modals through the modal stack. Extend it for lifecycle or
-  layout changes.
+- `tests/browser/` mounts upstream's `ModalRoot` around Inertia's `App` in
+  headless Chromium with real Vuetify dialogs, transitions
+  (`stubs: { transition: false }`), keyboard, and pointer events.
+  `helpers.ts` fakes the server through Inertia's `http.setClient`, so routed
+  modals are tested beside local ones. Extend it for lifecycle or layout
+  changes. These tests pin the `HeadlessModal` lifecycle the renderer depends
+  on; engine behavior itself is upstream's to test.
 - Check that a new test fails when the behavior it covers is removed.
+- The engine keeps state across mounts and has no public reset (for example
+  the previous page). `reset()` cancels visits, closes all modals, restores
+  the URL and config; a direct-visit test must use a base URL that differs
+  from the page rendered before it.
+- Vuetify's click-outside needs real pointer events: use `userEvent.click` on
+  the scrim, not `element.click()`.
+- Vuetify hands Escape to the dialog beneath one task after the top one
+  closes. Before a second Escape in a test, wait for the first dialog to be
+  gone.
+- A single test run with `-t` skips the `reset()` of earlier tests, so the
+  viewport is phone-sized; run the file.
 - Vitest 5 clears mock calls before each test (`clearMocks: true`): assert
   calls in the test that made them, not in a `beforeAll`.
 - Browser tests run in a phone-sized viewport unless they set one; the shared
-  `reset()` helper sets 1280×800 because centered modals go fullscreen below
-  `sm`.
+  `reset()` helper sets 1280×800.
 - In wait conditions, assert `toBeTruthy()` on optional chains: an `undefined`
   element passes `not.toBeNull()` and makes the wait return immediately.
 - The DOM is not proof of cleanup: Vuetify removes a closed dialog's overlay
   even when `afterLeave` never ran. Check that `useModalStack().stack` empties.
 - For integration-facing changes, also run `bun run build:example`, the demo
   type check and builds, and `npm run test:e2e` in `demo-app`. The e2e suite
-  covers routed modals, validation, closing after a save, `before-close`,
-  navigate mode with back, nested stacks and their events, deferred props,
-  reloads, prefetching, direct modal URLs, fullscreen, and SSR (with
-  `E2E_SSR=1`).
-- An open modal sets `aria-hidden` on `#app`, and Playwright role queries skip
-  hidden elements. Wait for the dialog, then query base-page elements with
-  `includeHidden: true`; checking them first races the modal opening.
+  covers routed modals, validation errors, closing from the server, guards,
+  `confirm()`, navigate mode with Back and Forward (nested too), stacks,
+  results, deferred props, reloads, instant modals, prefetching, direct modal
+  URLs, fullscreen and sheets on phones, and SSR (with `E2E_SSR=1`).
 - Demo Laravel tests run through `composer run test`; they cover the demo's
-  modal routes, not package behavior.
-- For visual changes, check modal, slideover, bottom sheet, card layout, and
-  phone fullscreen in light and dark themes. `example/` covers local and
-  routed modals without a backend; use `demo-app/` to check behavior against
-  the real Laravel package and SSR.
+  modal routes with `assertModal`, not package behavior.
+- For visual changes, check modal, slideover, sheet, stacked styles, alert
+  dialog, and loading panel in light and dark themes, on desktop and phone.
+  `example/` covers local and routed modals without a backend; use
+  `demo-app/` to check behavior against the real Laravel package and SSR.
 - For packaging changes, test both published root exports and the demo alias to
   `src/index.ts`.
 
@@ -280,10 +294,10 @@ dependencies itself.
 
 - Do not commit real `.env` files or secrets. `demo-app/.env.example` is the
   committed template.
-- Keep Vue, Vuetify, `@inertiajs/*`, and `@inertiaui/vanilla` external in the
-  root Vite build to avoid duplicate runtimes and broken injection/state.
-- The package is MIT. Its runtime is derived from InertiaUI Modal (MIT), so
-  `LICENSE` carries both notices; keep them when porting more upstream code.
+- Keep Vue, Vuetify, `@inertiajs/*`, and `@inertiaui/modal-vue` external in
+  the root Vite build: a second copy of the engine has its own modal stack.
+- The package is MIT. Parts are derived from InertiaUI Modal (MIT), so
+  `LICENSE` carries both notices.
 - Release Please owns release versioning and changelog updates unless the user
   explicitly requests a release task. Every changelog type in
   `release-please-config.json` (including `docs:` and `chore:`) opens or updates
@@ -306,60 +320,63 @@ dependencies itself.
   reformat unrelated changes.
 - Do not remove or rename public exports, props, slots, events, exposed methods,
   or `im-` CSS classes without an explicit breaking-change decision.
-- Keep the wire protocol compatible with the `inertiaui/modal` Laravel
-  package: request headers (`X-InertiaUI-Modal`, `X-InertiaUI-Modal-Base-Url`,
-  `X-Inertia*`), the `_inertiaui_modal` page prop, and the modal response
-  shape (`component`, `props`, `url`, `baseUrl`, `meta.deferredProps`). Check
-  the package's PHP source before changing any of them. `example/server.ts`
-  imitates that protocol for the static demo; update it along with them.
+- Import the runtime from `@inertiaui/modal-vue`; do not copy upstream source
+  into `src/` or reach into its unpublished internals. When the renderer needs
+  something upstream does not export, build it with Vuetify primitives or
+  report the gap. `UPSTREAM.md` lists the divergences, unsupported options,
+  and open upstream issues; follow new releases with the
+  `sync-inertia-modal-upstream` skill.
 - Keep the public API compatible with `@inertiaui/modal-vue` (export names,
-  props, slot props, events, exposed methods) unless a breaking change is
-  decided. Port upstream changes with the `sync-inertia-modal-upstream` skill;
-  `UPSTREAM.md` lists the divergences to keep.
-- Config keys a link or visit can pass are listed in `modalPropNames`;
-  `title`, `beforeClose`, `dialogProps`, and `cardProps` stay `Modal`-only.
-- `closeExplicitly` maps to `v-dialog` `persistent`, which blocks backdrop and
-  Escape. Browser back belongs to Inertia and `ModalRoot`; Vuetify's
-  `close-on-back` only works with vue-router, so keep it `false`.
-- Bind `v-dialog` props the package does not need to force as `undefined`
-  (e.g. `scrim` on the top modal, `persistent` when false), so `dialogProps`
-  and `InertiaModal` Vuetify defaults can apply. Content defaults must nest
-  under `InertiaModal.VDialog` because `v-dialog` re-roots its content defaults.
+  props, slot props, events, exposed methods). Upstream owns options and
+  defaults: do not redeclare option props on `Modal` or add config defaults
+  beyond `confirm` and `loading`.
+- `example/server.ts` imitates the Laravel package's protocol (page prop
+  `_inertiaui_modal`, the `_inertiaui_modal_close` flash, redirects to the
+  base URL header). Check the package's PHP source before changing it.
+- Never set `persistent` on the dialog: the engine decides closing, and
+  `dismiss` in `ModalContent.vue` bounces a refused close itself. Browser back
+  belongs to Inertia and the engine; Vuetify's `close-on-back` stays `false`.
+- Every dialog must end with `context.afterLeave()`, also one that closes
+  before it was shown, or its modal stays in the stack.
+- Leave `v-dialog` props the package does not need to force out of the
+  bindings (e.g. `scrim` on the top modal), so `dialogProps` and
+  `InertiaModal` Vuetify defaults can apply. Content defaults must nest under
+  `InertiaModal.VDialog` because `v-dialog` re-roots its content defaults.
+- Vuetify details the renderer relies on: the `Touch` directive captures its
+  handlers at mount (keep them stable); changing the kind of a dialog's
+  `transition` remounts its content (it is fixed at mount); an inline
+  `transition` style breaks the enter and leave transitions (set it only
+  between them).
 - The package ships no CSS: Vite library builds do not inject it, and consumers
   could not import it. Express layout through `v-dialog` props, `content-props`
   styles, inline styles, and Vuetify utility classes. Vuetify dialog content is
   teleported, so any consumer CSS must use global selectors.
-- Keep `paddingClasses`/`panelClasses` defaults Vuetify classes: upstream's
-  Tailwind defaults (`bg-white rounded`) are real Vuetify utilities and break
-  dark themes.
-- Preserve stacked-modal behavior: only top modal gets scrim, covered modals use
-  `aria-hidden`, and modal context controls focus/blur state.
-- Stacked modals render beside their parent, not inside its `v-dialog`, so
-  Vuetify treats clicks in a child as outside clicks on the parent. Covered
-  modals must ignore click-outside closes and must not be `persistent` (it
-  would bounce them).
-- `false` is meaningful for class and close-button config. Do not replace
-  nullish/boolean semantics with truthy defaults without compatibility review.
+- `partClasses` are added to Vuetify parts; do not import `tailwind-merge` or
+  upstream's Tailwind class defaults.
+- Preserve stacked-modal behavior: only the top modal gets a scrim, covered
+  modals are `aria-hidden` and ignore outside clicks (stacked dialogs render
+  beside each other, so Vuetify treats a click in a child as outside its
+  parent).
 - Keep generated outputs such as `dist/`, `demo-app/vendor/`, `node_modules/`,
   and Laravel cache/storage artifacts out of manual edits unless the task
   explicitly targets them.
 
 ## Extensibility Hooks
 
-- Public exports live in `src/index.ts`; public types in `src/types.ts`.
-- `getConfig`, `putConfig`, and `resetConfig` live in `src/config.ts`.
-- Mount Inertia apps with `renderApp(App, props)` (or wrap an existing app
-  with `withInertiaModal(app)`), which renders `ModalRoot`.
-- `ModalLink` renders any tag or component (`as`); `ModalBtn` is the Vuetify
-  button variant with a loading state.
-- `Modal` accepts the modal config (`closeButton`, `closeExplicitly`,
-  `closeOnClickOutside`, `maxWidth`, `paddingClasses`, `panelClasses`,
-  `position`, `slideover`, `fullscreen`) plus `title`, `beforeClose`,
-  `dialogProps`, and `cardProps`.
+- Public exports live in `src/index.ts`; types come from
+  `@inertiaui/modal-vue`.
+- Apps set up with `createInertiaApp({ withApp(app, options) { app.use(vuetify); withModal(app, options) } })`,
+  or wrap their root in `ModalRoot`.
+- `getConfig` is upstream's; `putConfig` and `resetConfig` are the wrappers in
+  `src/config.ts`.
+- `ModalLink` renders any tag or component (`as`, default slot only);
+  `ModalBtn` is the Vuetify button variant with a loading state.
+- `Modal` accepts upstream's `ModalProps` plus `title`, `description`,
+  `dialogProps`, and `cardProps`, and the `default`, `header`, and `footer`
+  slots.
 - `createVuetify({ defaults: { InertiaModal: { VDialog: { ... } } } })` styles
   all modals without affecting other dialogs.
-- `getMaxWidth()` and `getDialogLocation()` are package helper hooks in
-  `src/config.ts`.
+- `getMaxWidth()` is the width helper in `src/maxWidth.ts`.
 - Demo app Vite aliases can be adjusted in `demo-app/vite.config.ts` when
   testing source versus built package behavior; keep `tsconfig.json` `paths`
   in sync.
@@ -372,6 +389,7 @@ dependencies itself.
 - [UPSTREAM.md](UPSTREAM.md)
 - [CHANGELOG.md](CHANGELOG.md)
 - [docs/introduction.md](docs/introduction.md)
+- [docs/upgrade-guide.md](docs/upgrade-guide.md)
 - [docs/installation.md](docs/installation.md)
 - [docs/basic-usage.md](docs/basic-usage.md)
 - [docs/configuration.md](docs/configuration.md)

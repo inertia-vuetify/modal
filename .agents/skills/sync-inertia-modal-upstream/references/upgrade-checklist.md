@@ -5,28 +5,26 @@ in `adapter-mirror-map.md`.
 
 ## Gap Checks
 
-- Did the Laravel package change a header, the `_inertiaui_modal` prop, the
-  response shape, redirects, or base-route rendering?
-- Did `HeadlessModal` slot props, exposed methods, events, or watchers change?
-- Did stack, local modal, nested modal, deferred prop, prefetch, reload, or
-  visit behavior change?
-- Did close behavior change for Escape, backdrop, browser back, redirects, or
-  `closeExplicitly`?
-- Did config keys, defaults, or accepted values change?
-- Did `ModalLink` gain props, events, or prefetch options?
-- Did upstream add ARIA, focus, or transition behavior consumers may expect?
-- Did upstream fix something listed as a divergence in `UPSTREAM.md`?
-- Did `vue/package.json` change `@inertiaui/vanilla`, Inertia, or Vue ranges?
+- Did `ModalProps`, `ModalTypeConfig`, or a config default change?
+- Did `HeadlessModal` slot props, exposed methods, events, or the
+  `afterEnter`/`afterLeave` contract change?
+- Did `ModalDialog.vue` change close reasons, focus, ARIA, swipe, sheet, or
+  stack behavior users would expect here too?
+- Did `ModalRoot` change how `loading` and `skeleton` are resolved?
+- Did `confirm()`/`alert()` gain options or config texts?
+- Did the export list in `vue/src/inertiauiModal.ts` change?
+- Did the Laravel package change responses, redirects, or flash keys that
+  `example/server.ts` imitates?
+- Did upstream close a gap listed in `UPSTREAM.md` (#317, #318)?
+- Did `vue/package.json` change Inertia or Vue ranges?
 
 ## Metadata Checks
 
-- `@inertiaui/vanilla` matches upstream's range in root and demo
-  `package.json`.
-- No `@inertiaui/modal-vue` in any `package.json` or lockfile.
-- `vite.config.ts` keeps `vue`, `vuetify`, `@inertiajs/*`, and
-  `@inertiaui/vanilla` external.
+- `@inertiaui/modal-vue` is a dependency; `vite.config.ts` keeps it, `vue`,
+  `vuetify`, and `@inertiajs/*` external.
 - Demo `resolve.dedupe` covers the same packages, and lockfiles hold one copy
-  of each runtime.
+  of each: the engine's stack is a module singleton.
+- `dist/` contains no upstream code.
 - `src/index.ts` exports every upstream export name.
 
 ## Verification Commands
@@ -50,18 +48,25 @@ composer run test
 npm run test:e2e
 ```
 
+Without lerd, `npm run test:e2e` starts `php artisan serve` itself. With lerd,
+run it as `E2E_BASE_URL=http://modal-demo.test npm run test:e2e`; start the
+site's `ssr` worker and add `E2E_SSR=1` for the SSR check.
+
 ## Manual Smoke
 
-When behavior changed, check in the demo app:
+When behavior changed, check in the demo app and `example/`, light and dark,
+desktop and phone:
 
 - open and close through the close button, Escape, and the backdrop
-- `closeExplicitly` and `before-close`
-- navigate mode with browser back
-- slideovers (left, right) and the bottom sheet
-- nested modals: scrim, `aria-hidden`, focus/blur, events to the parent
-- a form that redirects back closes the modal
+- `closeExplicitly`, a guard, and a before-close veto (bounce)
+- navigate mode with Back and Forward, nested
+- slideovers on four sides, the sheet, fullscreen
+- stacked modals in each stack style
+- `confirm()` and `alert()`
+- an instant modal: no flicker when the page replaces the loading panel
+- a save that closes from the server; validation errors stay in the modal
 - deferred props, reload, and prefetching
-- a direct modal URL with SSR
+- a direct modal URL, with and without SSR
 
 ## Release Notes
 

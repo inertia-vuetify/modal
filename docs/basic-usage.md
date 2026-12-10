@@ -1,54 +1,58 @@
 # Basic Usage
 
-As described in the [introduction](/introduction), Inertia Modal is fairly simple to use. There are two main components: `Modal` and `ModalLink`. In the sections below, we will cover how to use these components.
+As described in the [introduction](/introduction), the package has two main components: `Modal` and `ModalLink`. This page covers both components, the `ModalBtn` component, and how to open a modal from your own code.
 
-To use the components, you need to import them into your page:
+To use the components, import them into your page:
+
 ```vue
 <script setup>
 import { Modal, ModalLink } from '@inertia-vuetify/modal'
 </script>
 ```
 
-Instead of importing the components on every page, you may also consider importing them globally in your `app.js` file:
+You may also register the components globally from the `withApp` function in your `app.js` file:
 
-```js{7-8}
-import { Modal, ModalLink, renderApp } from '@inertia-vuetify/modal'
+```js
+import { Modal, ModalBtn, ModalLink, withModal } from '@inertia-vuetify/modal'
 
 createInertiaApp({
-    setup({ el, App, props, plugin }) {
-        return createApp({ render: renderApp(App, props) })
-            .use(plugin)
-            .component('Modal', Modal)
-            .component('ModalLink', ModalLink)
-            .mount(el)
-    }
+    withApp(app, options) {
+        app.use(createVuetify())
+        withModal(app, options)
+
+        app.component('Modal', Modal)
+        app.component('ModalBtn', ModalBtn)
+        app.component('ModalLink', ModalLink)
+    },
 })
 ```
 
 ## `Modal` Component
 
-The `Modal` component is used to wrap the content of the modal. You can place any content inside the `Modal` component, such as forms, tables, or other components.
+The `Modal` component wraps the content of the modal in a Vuetify `v-dialog` with a `v-card`. You may place any content inside it, such as forms, tables, or other components:
 
 ```vue
 <template>
     <Modal>
-        <h1>Create User</h1>
-        <form>
+        <h2 class="text-headline-small mb-4">Create User</h2>
+        <v-form>
             <!-- Form fields -->
-        </form>
+        </v-form>
     </Modal>
 </template>
 ```
 
 ### `Modal` Events
 
-The `Modal` component emits several events that you can listen to:
+The `Modal` component emits several events that you may listen to:
 
+- `after-enter`: Triggered once the modal has finished its enter animation.
 - `after-leave`: Triggered after the modal has been removed from the DOM.
-- `blur`: Triggered when the modal loses focus because another modal is opened on top of it.
-- `close`: Triggered when the modal is closed.
-- `focus`: Triggered when the modal gains focus because a modal on top of it has been closed.
-- `success`: Triggered when the modal has been successfully fetched and opened.
+- `blur`: Triggered when the modal loses focus because another modal opened on top of it.
+- `close`: Triggered when the modal closes. It receives the `reason` and the `result` the modal closed with, as described in [Closing With a Result](/close-modal#closing-with-a-result).
+- `close-prevented`: Triggered when the `Esc` key, a click outside, or a swipe didn't close the modal. See [Prevented Closes](/close-modal#prevented-closes).
+- `focus`: Triggered when the modal gains focus because the modal on top of it closed.
+- `success`: Triggered when the modal has been fetched and opened.
 
 ```vue
 <template>
@@ -60,11 +64,47 @@ The `Modal` component emits several events that you can listen to:
 
 ### Customizing the Modal
 
-You may add additional props to the `Modal` component to customize its behavior and style. Check out the [Configuration](/configuration) section for a list of all available props.
+You may add props to the `Modal` component to customize its behavior and style, such as `slideover` to open the page as a slideover. See [Configuration](/configuration) for all available props, and [Styling](/styling) for the `dialog-props` and `card-props` props, which pass props to the `v-dialog` and the `v-card`.
+
+To keep a header and footer in view while the body scrolls, see [Modal Layout](/modal-layout).
+
+### Title and Description
+
+Screen readers announce a dialog by its name and description. You may pass a `title` and a `description` to the `Modal` component, which renders them in a header at the top of the card, as a `v-card-title` and a `v-card-subtitle`:
+
+```vue
+<template>
+    <Modal title="Edit User" description="Change the name and email address of the user.">
+        <v-form>
+            <!-- Form fields -->
+        </v-form>
+    </Modal>
+</template>
+```
+
+The `aria-labelledby` and `aria-describedby` attributes of the dialog point to the title and description, so screen readers announce them once the modal opens.
+
+To render the title and description yourself, such as with a chip next to the title, you may use the `ModalTitle` and `ModalDescription` components. They may sit anywhere in the modal, and they name and describe the dialog the same way:
+
+```vue
+<script setup>
+import { Modal, ModalDescription, ModalTitle } from '@inertia-vuetify/modal'
+</script>
+
+<template>
+    <Modal>
+        <ModalTitle>Edit User <v-chip size="small">Admin</v-chip></ModalTitle>
+        <ModalDescription>Change the name and email address of the user.</ModalDescription>
+        <!-- ... -->
+    </Modal>
+</template>
+```
+
+`ModalTitle` renders a `v-card-title`, and `ModalDescription` renders a `v-card-subtitle`. You may pass classes and other attributes to both. Each modal has one title and one description.
 
 ## `ModalLink` Component
 
-The `ModalLink` component is very similar to Inertia's [built-in `Link` component](https://inertiajs.com/links). You can pass an `href` prop and additional headers using the `headers` prop. The component is rendered as a regular anchor tag (`<a>`), but you can change the tag using the `as` prop.
+The `ModalLink` component works like Inertia's [built-in `Link` component](https://inertiajs.com/links), but opens the linked route in a modal. It renders an `<a>` element with the given `href`:
 
 ```vue
 <template>
@@ -74,9 +114,11 @@ The `ModalLink` component is very similar to Inertia's [built-in `Link` componen
 </template>
 ```
 
+A click with a modifier key or the middle mouse button leaves a `ModalLink` to the browser, like a regular link, so Cmd-click and Ctrl-click open its URL in a new tab. The new tab loads the URL as a [direct visit](/base-route-url#direct-visits), so the modal opens there over its base page. A link with a `target` other than `_self` opens its URL as well. A `ModalLink` [rendered as a button](#custom-tag), one with a `method` other than `GET`, and one that opens a [local modal](/local-modals) have no URL the browser may open, so they open the modal on a modifier click too.
+
 ### Method and Data
 
-The `method` prop allows you to specify the HTTP method that should be used when requesting the modal. By default, the method is set to `get`. With the `data` prop, you can pass additional data to the backend.
+The `method` prop sets the HTTP method of the modal request, which is `get` by default. With the `data` prop, you may pass additional data to the backend:
 
 ```vue
 <template>
@@ -92,7 +134,7 @@ The `method` prop allows you to specify the HTTP method that should be used when
 
 ### Headers
 
-The `headers` prop allows you to pass additional headers to the Inertia request. This is useful if you need to pass custom headers to the backend.
+To send additional headers with the modal request, you may use the `headers` prop:
 
 ```vue
 <template>
@@ -104,7 +146,7 @@ The `headers` prop allows you to pass additional headers to the Inertia request.
 
 ### Custom Tag
 
-The `as` prop allows you to change the tag that is rendered. You can use it to render a button instead of an anchor tag.
+The `as` prop changes the tag that `ModalLink` renders, such as a button instead of an anchor tag:
 
 ```vue
 <template>
@@ -114,9 +156,91 @@ The `as` prop allows you to change the tag that is rendered. You can use it to r
 </template>
 ```
 
-### Vuetify Button
+You may also pass a component to the `as` prop, such as a Vuetify list item. The props that `ModalLink` doesn't know go to that component:
 
-`ModalBtn` renders the link as a `v-btn`. It accepts all `v-btn` and `ModalLink` props, shows the button's loading spinner while the modal is being fetched, and leaves Ctrl/Cmd-clicks to the browser so they still open a new tab.
+```vue
+<script setup>
+import { ModalLink } from '@inertia-vuetify/modal'
+import { VListItem } from 'vuetify/components/VList'
+</script>
+
+<template>
+    <v-list>
+        <ModalLink
+            :as="VListItem"
+            href="/users/1/edit"
+            title="Wade Warren"
+            subtitle="Admin"
+            prepend-icon="mdi-account-circle"
+        />
+    </v-list>
+</template>
+```
+
+For a Vuetify button, use the [`ModalBtn`](#modalbtn-component) component.
+
+### Loading State
+
+To show a loading state while the modal request runs, you may use the `loading` slot prop of the `ModalLink` component:
+
+```vue
+<template>
+    <ModalLink href="/users/create" #default="{ loading }">
+        {{ loading ? 'Loading...' : 'Create User' }}
+    </ModalLink>
+</template>
+```
+
+### `ModalLink` Events
+
+You may also listen to the events of the `ModalLink` component. The `start` and `success` events fire when the modal request starts and once the modal opens:
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const loading = ref(false)
+</script>
+
+<template>
+    <ModalLink href="/users/create" @start="loading = true" @success="loading = false">
+        <!-- ... -->
+    </ModalLink>
+</template>
+```
+
+The `error` event fires when the modal request fails, or when the server redirects it to a page that isn't a modal:
+
+```vue
+<template>
+    <ModalLink href="/users/create" @error="errorToast('Whoops! Something went wrong.')">
+        <!-- ... -->
+    </ModalLink>
+</template>
+```
+
+The `after-enter` event fires once the modal has finished its enter animation, the `close` event fires when the modal closes, and the `after-leave` event fires after the modal has been removed from the DOM. The `close` event receives the `reason` and the `result` the modal closed with, so a modal may [hand a value back](/close-modal#closing-with-a-result) to the page or the modal that opened it. The `close-prevented` event fires when the `Esc` key, a click outside, or a swipe didn't close the modal, as described in [Prevented Closes](/close-modal#prevented-closes):
+
+```vue
+<template>
+    <ModalLink href="/reports/sales" @after-enter="drawChart">
+        <!-- ... -->
+    </ModalLink>
+</template>
+```
+
+> [!WARNING] ModalLink Events and Browser Navigation
+> A modal that the Forward button reopens, or that a direct visit opened, isn't linked to a `ModalLink`. Such a modal doesn't trigger the `after-enter`, `close`, and `after-leave` events of the link that first opened it.
+
+### Customizing
+
+Like the `Modal` component, the `ModalLink` component accepts props to customize the behavior and style of the modal it opens. See [Configuration](/configuration) for all available props.
+
+To load a modal before the user clicks its link, or to open it at once with a loading panel, see [Prefetching and Instant Modals](/prefetching).
+
+## `ModalBtn` Component
+
+The `ModalBtn` component is a `ModalLink` that renders a Vuetify `v-btn`. It accepts every prop and event of `ModalLink` and every prop of `v-btn`, and shows the button's `loading` state while the modal request runs:
 
 ```vue
 <script setup>
@@ -127,61 +251,16 @@ import { ModalBtn } from '@inertia-vuetify/modal'
     <ModalBtn href="/users/create" color="primary" prepend-icon="mdi-plus">
         Create User
     </ModalBtn>
+
+    <ModalBtn href="/settings" slideover variant="text" icon="mdi-cog" aria-label="Settings" />
 </template>
 ```
 
-### Loading State
-
-The `ModalLink` component has a `loading` slot prop that you can use to show a loading state while the modal is being fetched. You can use this prop to display a loading spinner or text.
-
-```vue
-<template>
-    <ModalLink #default="{ loading }">
-        {{ loading ? 'Loading...' : 'Open Modal' }}
-    </ModalLink>
-</template>
-```
-
-### `ModalLink` Events
-
-In addition to the `loading` prop, you can also listen to the events emitted by the `ModalLink` component. You can use the `@start` and `@success` events to show a loading spinner or text.
-
-```vue
-<script setup>
-import { ref } from 'vue'
-
-const loading = ref(false)
-</script>
-
-<template>
-    <ModalLink @start="loading = true" @success="loading = false">
-        <!-- ... -->
-    </ModalLink>
-</template>
-```
-
-In addition to the `@start` and `@success` events, there is also a `@error` event. This event is triggered when the Inertia request fails.
-
-```vue
-<template>
-    <ModalLink @error="errorToast('Whoops! Something went wrong.')">
-        <!-- ... -->
-    </ModalLink>
-</template>
-```
-
-Then there are two more events: `@close` and `@after-leave`. The `@close` event is triggered when the modal is closed, and the `@after-leave` event is triggered after the modal has been removed from the DOM.
-
-> [!WARNING] ModalLink Events and Browser Navigation
-> The `close` and `after-leave` events are not triggered when the modal is closed after navigating to it using the browser's back or forward buttons. This is because Inertia.js rerenders the page, and therefore, the `ModalLink` components. Closing the modal will not be linked to the original `ModalLink` component.
-
-### Customizing
-
-Just like the `Modal` component, you can pass additional props to the `ModalLink` component to customize its behavior and style. Check out the [Configuration](/configuration) section for a list of all available props.
+The button's `text` and `icon` props work without a slot. The default slot receives the `loading` state, like the slot of `ModalLink`. The button is a link to its `href`, so a click with a modifier key opens the URL in a new tab.
 
 ## Programmatic Usage
 
-Instead of using the `ModalLink` component, you can also open a modal programmatically using the `visitModal` method.
+Instead of using the `ModalLink` component, you may open a modal from your own code with the `visitModal` function:
 
 ```vue
 <script setup>
@@ -193,32 +272,14 @@ function createUserModal() {
 </script>
 
 <template>
-    <button @click="createUserModal">Create User</button>
+    <v-btn @click="createUserModal">Create User</v-btn>
 </template>
 ```
 
-If you want to open a [Local Modal](/local-modals), you must prepend the URL with a `#`:
+To open a [local modal](/local-modals), prefix its name with a `#`:
 
 ```js
 visitModal('#confirm-action')
 ```
 
-The `visitModal` method accepts a second argument, which is an object with options:
-
-```js
-visitModal('/users/create', {
-    method: 'post',
-    navigate: true,
-    data: { default_name: 'John Doe' },
-    headers: { 'X-Header': 'Value' },
-    config: {
-        slideover: true,
-    }
-    listeners: {},
-    onClose: () => console.log('Modal closed'),
-    onAfterLeave: () => console.log('Modal removed from DOM'),
-    queryStringArrayFormat: 'brackets',
-})
-```
-
-The `config` option allows you to customize the behavior and style of the modal. You should check out the [Configuration](/configuration#default-configuration) section for a list of all available options. The `queryStringArrayFormat` can be set to either `brackets` or `indices`.
+The `visitModal` function also opens components, accepts options for the visit, and resolves to the modal it opens. See [Programmatic Usage](/programmatic-usage) for these and for the modal stack.

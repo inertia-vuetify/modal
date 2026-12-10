@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Modal, ModalBtn } from '../../src'
 
-const keys = ['slideover', 'position', 'maxWidth', 'fullscreen', 'closeExplicitly', 'closeOnClickOutside'] as const
+const keys = ['slideover', 'position', 'maxWidth', 'fullscreen', 'sheetBelow', 'stack', 'closeExplicitly', 'closeOnClickOutside'] as const
 </script>
 
 <template>

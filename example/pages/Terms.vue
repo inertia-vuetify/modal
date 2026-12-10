@@ -5,7 +5,7 @@ const sections = ['Acceptance', 'Accounts', 'Content', 'Privacy', 'Payments', 'C
 </script>
 
 <template>
-    <Modal title="Terms of service" max-width="lg">
+    <Modal title="Terms of service" scroll="inside">
         <section v-for="(section, n) in sections" :key="section" class="mb-6">
             <h3 class="text-title-medium mb-2">{{ n + 1 }}. {{ section }}</h3>
             <p v-for="p in 2" :key="p" class="mb-2">
@@ -14,7 +14,7 @@ const sections = ['Acceptance', 'Accounts', 'Content', 'Privacy', 'Payments', 'C
             </p>
         </section>
 
-        <template #actions="{ close }">
+        <template #footer="{ close }">
             <v-btn variant="text" @click="close">Decline</v-btn>
             <v-btn color="primary" @click="close">Accept</v-btn>
         </template>
