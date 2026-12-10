@@ -12,7 +12,8 @@ export const labelsKey: InjectionKey<{ title: boolean; description: boolean }> =
 function part(name: string, component: Component, key: ModalPart) {
     return defineComponent({
         name,
-        setup(_, { slots }) {
+        inheritAttrs: false,
+        setup(_, { attrs, slots }) {
             const modal = useModal()
             const labels = key === 'title' || key === 'description' ? inject(labelsKey, null) : null
             const label = key as 'title' | 'description'
@@ -22,13 +23,21 @@ function part(name: string, component: Component, key: ModalPart) {
 
             return () => {
                 const config = modal?.config.value
+                const id = key === 'title' ? modal?.titleId : key === 'description' ? modal?.descriptionId : undefined
 
                 return h(
                     component,
                     {
-                        id: key === 'title' ? modal?.titleId : key === 'description' ? modal?.descriptionId : undefined,
+                        ...attrs,
+                        // After the attrs: the dialog references this id.
+                        ...(id && { id }),
                         // Vuetify cuts a card's title and subtitle off after one line.
-                        class: [`im-${config?.slideover ? 'slideover' : 'modal'}-${key}`, labels && 'text-wrap', config?.partClasses[key]],
+                        class: [
+                            `im-${config?.slideover ? 'slideover' : 'modal'}-${key}`,
+                            labels && 'text-wrap',
+                            config?.partClasses[key],
+                            attrs.class,
+                        ],
                     },
                     slots,
                 )

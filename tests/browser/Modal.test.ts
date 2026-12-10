@@ -193,7 +193,7 @@ describe('closing', () => {
         await expectClosed()
     })
 
-    it('asks a slow before-close callback once when Escape is pressed again', async () => {
+    it('asks a slow before-close callback once per attempt, however often Escape or the close button is pressed', async () => {
         mountModal()
         const modal = await open()
         const callback = vi.fn(() => new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 50)))
@@ -204,6 +204,13 @@ describe('closing', () => {
         await new Promise((resolve) => setTimeout(resolve, 150))
 
         expect(callback).toHaveBeenCalledTimes(1)
+
+        const button = overlay().querySelector<HTMLElement>('.im-close-button')!
+        button.click()
+        button.click()
+        await new Promise((resolve) => setTimeout(resolve, 150))
+
+        expect(callback).toHaveBeenCalledTimes(2)
     })
 
     it('keeps the modal beneath open on Escape and on clicks in the top modal', async () => {
@@ -255,6 +262,13 @@ describe('header and footer', () => {
             expect(part.scrollWidth).toBe(part.clientWidth)
             expect(rect(part).height).toBeGreaterThan(40)
         }
+    })
+
+    it('keeps naming the dialog when the title gets its own id', async () => {
+        mountModal({ content: () => h(ModalTitle, { id: 'mine' }, () => 'Custom title') })
+        await open()
+
+        expect(document.getElementById(overlay().getAttribute('aria-labelledby')!)!.textContent).toBe('Custom title')
     })
 
     it('names the dialog with a ModalTitle in the content', async () => {
