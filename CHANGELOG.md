@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/inertia-vuetify/modal/compare/v4.0.0...v4.1.0) (2026-12-10)
+
+
+### Features
+
+* build on the headless entry of @inertiaui/modal-vue 4.1 ([df80a65](https://github.com/inertia-vuetify/modal/commit/df80a65b5491de52fba81ea85d046d326b827d82))
+
 ## [4.0.0](https://github.com/inertia-vuetify/modal/compare/v3.0.4...v4.0.0) (2026-12-10)
 
 
