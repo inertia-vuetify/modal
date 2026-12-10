@@ -100,6 +100,8 @@ const { stack, closeAll } = useModalStack()
 
 The `stack` holds modal instances, like the one `visitModal` resolves to. It is a computed ref, so read `stack.value` in your script.
 
+The function also returns `baseUrl`, the URL of the page beneath the modals, which differs from the address bar while a modal opened with [`navigate`](/base-route-url#open-a-modal-with-its-url) shows its own URL there. It is a computed ref as well, and `null` while the stack is empty, and for a modal visited directly without a [base URL](/base-route-url).
+
 The `closeAll` function closes every modal, top first, and runs their [before-close callbacks](/close-modal#before-close). To skip the callbacks and the leave transitions, pass `true`:
 
 ```js

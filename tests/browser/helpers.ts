@@ -1,5 +1,5 @@
 import 'vuetify/styles'
-import { setupProgress, type HttpClient, type Page } from '@inertiajs/core'
+import type { HttpClient, Page } from '@inertiajs/core'
 import { App, http, router } from '@inertiajs/vue3'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { expect, vi } from 'vitest'
@@ -39,9 +39,6 @@ let wrapper: VueWrapper | undefined
 
 /** The URL the test page loaded at, which navigate modals change. */
 const home = location.href
-
-// Like createInertiaApp() does by default. Without it, a modal request slower than the progress delay fails.
-setupProgress()
 
 const Home = defineComponent({ name: 'Home', render: () => h('button', { id: 'opener' }, 'Home') })
 

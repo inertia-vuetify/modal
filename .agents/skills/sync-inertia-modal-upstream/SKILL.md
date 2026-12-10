@@ -7,7 +7,8 @@ description: Use when checking upstream inertiaui/modal (the Laravel package or 
 
 ## Overview
 
-The runtime is the published `@inertiaui/modal-vue`; `src/` only renders it
+The runtime is the headless entry of the published `@inertiaui/modal-vue`;
+`src/` only renders it
 with Vuetify. Engine and protocol fixes reach users through the dependency
 range without a sync. A sync reviews upstream since the commit recorded in
 `UPSTREAM.md` for what the renderer must follow: new or changed options, slot
@@ -52,7 +53,7 @@ Classify each commit in the range with the mirror map:
   default, or lifecycle the renderer relies on.
 - **Contract** - `common/types.ts`, `common/config.ts`, `vue/src/props.ts`,
   `vue/src/context.ts`, `vue/src/HeadlessModal.ts`, `vue/src/ModalRoot.ts`,
-  `vue/src/ModalLink.ts`, `vue/src/inertiauiModal.ts`. New options, slot
+  `vue/src/ModalLink.ts`, `vue/src/headless.ts`, `vue/src/inertiauiModal.ts`. New options, slot
   props, config keys, and exports: map them.
 - **Presentation** - `vue/src/ModalDialog.vue`, `AlertDialog.ts`,
   `ModalLoading.ts`, `ModalParts.ts`, `CloseButton.vue`, and the DOM helpers

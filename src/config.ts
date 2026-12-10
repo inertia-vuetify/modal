@@ -1,11 +1,11 @@
-import { putConfig as put, resetConfig as reset } from '@inertiaui/modal-vue'
+import { putConfig as put, resetConfig as reset } from '@inertiaui/modal-vue/headless'
 import { markRaw } from 'vue'
-import { confirm } from './dialogs'
+import AlertDialog from './AlertDialog.vue'
 import ModalLoading from './ModalLoading.vue'
 
-// The original package's defaults for these options are its own Tailwind components.
+// The headless entry of the original package has no dialog for confirm() and alert() and no loading panel.
 const defaults = (): Record<string, unknown> => ({
-    confirm: (message: string) => confirm(message),
+    alertDialog: markRaw(AlertDialog),
     loading: markRaw(ModalLoading),
 })
 

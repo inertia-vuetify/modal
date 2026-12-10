@@ -6,7 +6,7 @@ import { mountModals, reset, route, stack } from './helpers'
 
 afterEach(reset)
 
-type Slots = { default?: (props: { loading: boolean }) => string }
+type Slots = Record<string, (props: { loading: boolean }) => unknown>
 
 function mountButton(href: string, props: Record<string, unknown> = {}, slots: Slots = { default: () => 'Open' }) {
     mountModals([{ name: 'test' }], { extra: () => h(ModalBtn, { href, color: 'primary', ...props }, slots) })
@@ -27,6 +27,29 @@ describe('ModalBtn', () => {
 
     it('renders the text prop when there is no slot', () => {
         expect(mountButton('#test', { text: 'Label' }, {}).textContent).toBe('Label')
+    })
+
+    it('hands its other slots to the button', () => {
+        const button = mountButton('#test', { text: 'Label' }, { prepend: () => h('i', { class: 'mine' }) })
+
+        expect(button.querySelector('.v-btn__prepend .mine')).toBeTruthy()
+        expect(button.textContent).toBe('Label')
+    })
+
+    it('asks in a Vuetify dialog before it opens the modal, with the confirm prop', async () => {
+        const button = mountButton('#test', { confirm: 'Open it?' })
+
+        await userEvent.click(button)
+        await vi.waitFor(() =>
+            expect(document.querySelector('.v-overlay--active[role="alertdialog"] .im-alert-dialog-cancel')).toBeTruthy(),
+        )
+        await userEvent.click(document.querySelector('.im-alert-dialog-cancel')!)
+        await vi.waitFor(() => expect(stack.value).toHaveLength(0))
+
+        await userEvent.click(button)
+        await vi.waitFor(() => expect(document.querySelector('.v-overlay--active .im-alert-dialog-action')).toBeTruthy())
+        await userEvent.click(document.querySelector('.v-overlay--active .im-alert-dialog-action')!)
+        await vi.waitFor(() => expect(stack.value.at(-1)?.name).toBe('test'))
     })
 
     it('renders the icon prop when there is no slot', () => {

@@ -355,7 +355,7 @@ putConfig({
     progress: { delay: 250 },
     portal: 'body',
     skeleton: null,
-    // loading: the loading panel of the package, which stays when you leave the key out
+    // loading and alertDialog: the loading panel and the dialog of the package, which stay when you leave the keys out
     confirm: (message) => confirm(message), // the confirm function of the package
     stack: 'cascade',
     role: 'dialog',
@@ -427,8 +427,6 @@ To hide the progress bar for modal requests, set the option to `false`:
 ```js
 putConfig('progress', false)
 ```
-
-An app that turns off Inertia's own progress bar with `createInertiaApp({ progress: false })` needs this setting as well, as described in [Known Limits](/introduction#known-limits).
 
 ### Default Portal
 

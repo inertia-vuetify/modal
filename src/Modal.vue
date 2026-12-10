@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HeadlessModal, type HeadlessModalSlotProps, type ModalRef } from '@inertiaui/modal-vue'
+import { HeadlessModal, type HeadlessModalSlotProps, type ModalRef } from '@inertiaui/modal-vue/headless'
 import { useTemplateRef } from 'vue'
 import ModalContent from './ModalContent.vue'
 

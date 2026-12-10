@@ -29,7 +29,6 @@ Version 3.x carried its own port of the `@inertiaui/modal-vue` 3 runtime. Versio
 - [Removed Exports](#removed-exports)
 - [The `appElement` Option](#the-appelement-option)
 - [The `persistent` Dialog Prop](#the-persistent-dialog-prop)
-- [The Progress Bar](#the-progress-bar)
 - [Non-Modal Responses](#non-modal-responses)
 - [The `close` Event and Reload Callbacks](#the-close-event-and-reload-callbacks)
 - [The `Modal` Class](#the-modal-class)
@@ -353,16 +352,6 @@ The [`closeExplicitly`](/configuration#close-explicitly) option no longer sets t
 <Modal close-explicitly> <!-- [!code ++] -->
 ```
 
-## The Progress Bar
-
-**Likelihood Of Impact: Low**
-
-An app that turns off Inertia's progress bar with `createInertiaApp({ progress: false })` needs to turn it off for modal requests as well, or a modal request that takes longer than 250 milliseconds fails, as described in [Known Limits](/introduction#known-limits):
-
-```js
-putConfig('progress', false)
-```
-
 ## Non-Modal Responses
 
 **Likelihood Of Impact: Low**
@@ -412,4 +401,4 @@ getMaxWidth(width, '2xl') // [!code ++]
 
 **Likelihood Of Impact: Low**
 
-A few things of the original package work differently with Vuetify, such as the `confirm` prop of `ModalLink`. The package also adds about 33 kB (gzipped) to your bundle compared to 3.x, because `@inertiaui/modal-vue` ships its own dialog in the same file. See [Known Limits](/introduction#known-limits) for the list.
+A few things of the original package work differently with Vuetify, such as the `useNativeDialog` option. The package also adds about 13 kB (gzipped) to your bundle compared to 3.x. See [Known Limits](/introduction#known-limits) for the list.

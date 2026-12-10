@@ -1,7 +1,8 @@
 # Upstream Tracker
 
-This package is a Vuetify presentation layer over the published
-`@inertiaui/modal-vue` from `inertiaui/modal`. The runtime (stack, requests,
+This package is a Vuetify presentation layer over the headless entry of the
+published `@inertiaui/modal-vue` (`@inertiaui/modal-vue/headless`) from
+`inertiaui/modal`. The runtime (stack, requests,
 history, reloads, closing) is imported, not ported: engine fixes reach users
 through the dependency range. A sync with the `sync-inertia-modal-upstream`
 skill (`.agents/skills/`) checks what a new upstream version means for the
@@ -11,11 +12,11 @@ renderer in `src/`.
 
 - Repository: https://github.com/inertiaui/modal.git
 - Branch: 4.x
-- Dependency range: `@inertiaui/modal-vue ^4.0.4`
-- Reviewed commit: `5ba2fdc0e1287d2687e2005853be53d017762b44`
-- Reviewed commit title: `4.0.4`
+- Dependency range: `@inertiaui/modal-vue ^4.1.0`
+- Reviewed commit: `c47bcf0af57185fe0ed3feeb39ac72de90d84df8`
+- Reviewed commit title: `4.1.0`
 - Reviewed at: `2026-12-10`
-- Matches release: `inertiaui/modal` and `@inertiaui/modal-vue` 4.0.4
+- Matches release: `inertiaui/modal` and `@inertiaui/modal-vue` 4.1.0
 
 ## Divergences
 
@@ -40,29 +41,29 @@ Everything here is presentation. `src/` replaces upstream's styled `Modal`,
   and no `tailwind-merge` on our side.
 - `closeLabel` falls back to Vuetify's `$vuetify.close` translation while the
   config holds upstream's default `'Close'`.
-- `confirm()` and `alert()` are ours (`dialogs.ts`, `AlertDialog.vue`), opened
-  with `visitModal`. `config.ts` sets them and `ModalLoading.vue` as the
-  `confirm` and `loading` config defaults, and its `putConfig`/`resetConfig`
-  wrappers keep them after an object-form `putConfig` or a reset.
+- `AlertDialog.vue` and `ModalLoading.vue` are the Vuetify dialog of
+  `confirm()`/`alert()` and the loading panel of instant modals. The headless
+  entry has neither, so `config.ts` sets them as the `alertDialog` and
+  `loading` config defaults, and its `putConfig`/`resetConfig` wrappers keep
+  them after an object-form `putConfig` or a reset.
 - Local additions: `dialogProps` and `cardProps` on `Modal`, `ModalBtn`,
   `InertiaModal` Vuetify defaults, the `getMaxWidth` export.
 
 Not supported:
 
 - `useNativeDialog`: Vuetify has no native `<dialog>` mode.
-- `ModalLink`'s `confirm` prop opens upstream's Tailwind dialog, because
-  upstream calls its built-in dialog directly (inertiaui/modal#318).
 - `persistent` through `dialogProps`: closing is decided in `ModalContent`.
-- `ModalRoot`'s `loading` slot: upstream renders it inside its styled dialog.
-  The `loading` prop and config take a component with our `Modal` at its root.
 - `useModal().portalContainer` stays `null`: Vuetify menus and selects
   teleport on their own.
 
 ## Last Review
 
-- Adopted: all of 4.0.4. The 3.x port of the runtime and its unit tests were
-  deleted; every option of `ModalProps` except the ones above is mapped in
-  `ModalContent.vue`.
+- Adopted from 4.1.0: the headless entry (no styled dialog or
+  `tailwind-merge` in consumer bundles), the `alertDialog` config in place of
+  our own `confirm()`/`alert()`, and `ModalLink` passing every slot to `as`.
+- Fixed upstream, local notes removed: modal requests with Inertia's progress
+  bar off (#317), `ModalLink`'s `confirm` prop (#318), kept modals reopened
+  with other options (#320).
 - Skipped: the React package, Tailwind markup, upstream's docs site and CI.
 
 ## Verification
@@ -74,15 +75,14 @@ Not supported:
 
 ## Residual Risk
 
-- The example app's gzipped JS grew by 33.4 kB (165.7 to 199.1 kB): upstream's
-  single bundle carries its styled dialog and `tailwind-merge`. A headless
-  entry is requested in inertiaui/modal#318.
-- A modal request slower than 250 ms fails when the app disables Inertia's
-  progress bar (inertiaui/modal#317). Workaround: `putConfig('progress',
-  false)`.
-- A `keepMounted` modal that is reopened with other visit options keeps the
-  options of its first visit: `HeadlessModal`'s resolved config does not
-  follow the new visit (inertiaui/modal#320).
+- The example app's gzipped JS is 178.5 kB, against 165.7 kB with 3.x and
+  199.1 kB with the main entry of 4.0.4.
+- Importing anything from the main entry `@inertiaui/modal-vue` brings the
+  styled components back into the bundle; both entries share one stack.
+- A `keepMounted` modal keeps the kind of transition of its first opening:
+  reopened as a slideover after a centered modal, it gets the slideover
+  layout but does not slide in from its edge (changing the kind would remount
+  the kept content).
 - `setLayoutProps` does not reach layouts with `withModal`
   (inertiaui/modal#305, open).
 - Instant modals: upstream swaps the loading component for the page, which

@@ -73,6 +73,6 @@ A local modal renders its content when it opens, and removes it once it closes. 
 </template>
 ```
 
-While it's closed, the dialog stays in the page as an inactive Vuetify overlay with `aria-hidden="true"`. The modal leaves the stack like any other modal, and opens again as the same modal, with the same `id`. Each open gets the `props` and `config` of the new visit, and its own [`closed`](/close-modal#closing-with-a-result) promise. Opening a kept modal that's already open does nothing.
+While it's closed, the dialog stays in the page as an inactive Vuetify overlay with `aria-hidden="true"`. The modal leaves the stack like any other modal, and opens again as the same modal, with the same `id`. Each open gets the `props` and `config` of the new visit, and its own [`closed`](/close-modal#closing-with-a-result) promise. The enter and leave animation stays the one of the first open: a kept modal that opens again as a slideover gets the slideover layout, but doesn't slide in from its edge. Opening a kept modal that's already open does nothing.
 
 The listeners and before-close callbacks of a visit only last for that visit, while the ones the content registers, such as a [guard](/close-modal#unsaved-changes), stay as long as the content is mounted. The content unmounts with the component that declares the modal, such as when the user leaves the page.
