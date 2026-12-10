@@ -1,5 +1,50 @@
 # Changelog
 
+## [4.0.0](https://github.com/inertia-vuetify/modal/compare/v3.0.4...v4.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* requires @inertiajs/vue3 ^3.11 and inertiaui/modal ^4 (PHP 8.3, Laravel 12 or 13, inertia-laravel ^3.8).
+    - Setup: createInertiaApp({ withApp }) with withModal replaces renderApp;
+      withInertiaModal and initFromPageProps are removed.
+    - A redirect back keeps the modal open; close it with
+      back()->closeModal() or useModal().closeOnSuccess().
+    - Modal: the #title slot becomes the title/description props and
+      #header, #actions becomes #footer; the beforeClose prop and
+      requestClose are removed (close() runs before-close callbacks; use
+      guard or onBeforeClose).
+    - Config: paddingClasses/panelClasses become partClasses; fullscreen is
+      a boolean and fullscreenBelow takes the breakpoint; appElement is
+      removed.
+    - Defaults follow upstream: modal width lg, slideover width sm, no
+      fullscreen on phones, the whole modal scrolls, covered modals cascade.
+    - CSS classes: im-modal-content is now the card (the body is
+      im-modal-body), im-modal-actions is im-modal-footer, im-modal-title is
+      the title element; the same for im-slideover-*.
+    - The page behind a modal is no longer marked aria-hidden.
+    - Removed exports: modalPropNames, dialogUtils, getDialogLocation and
+      the stack members push, visit and reset. ModalInstance is a type only,
+      useModal returns computed refs, useModalStack().stack is a computed ref.
+    - closeExplicitly no longer sets persistent, and persistent in
+      dialogProps is not supported.
+
+### Features
+
+* render @inertiaui/modal-vue 4 with Vuetify ([feef3b9](https://github.com/inertia-vuetify/modal/commit/feef3b9a1c9a7e708fe4256e9686354321f141d5))
+
+
+### Bug Fixes
+
+* finish the 4.0 loose ends ([ae1cd83](https://github.com/inertia-vuetify/modal/commit/ae1cd837021d6e237f7bc09eaca107e12621807a))
+* keep dialog labels and before-close checks intact ([185470d](https://github.com/inertia-vuetify/modal/commit/185470d42dfbbd19a3edef06521841b12a6cfbdc))
+
+
+### Documentation
+
+* complete the 4.0 upgrade guide ([8923079](https://github.com/inertia-vuetify/modal/commit/8923079d2bd53a44a025a244765aa79ee169f246))
+* reference the upstream issue for kept modals ([857f15e](https://github.com/inertia-vuetify/modal/commit/857f15e589b541c95f4adff1ebb8de24ee74d265))
+
 ## [3.0.4](https://github.com/inertia-vuetify/modal/compare/v3.0.3...v3.0.4) (2026-12-08)
 
 
