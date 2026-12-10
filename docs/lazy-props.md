@@ -1,28 +1,32 @@
 # Lazy Props
 
-Lazy props allow you to delay prop evaluation and prevent them from being passed to the frontend when the modal initially renders. This follows the same concept as [Inertia's lazy data evaluation](https://inertiajs.com/partial-reloads#lazy-data-evaluation), ensuring data is only loaded when explicitly requested.
+Lazy props delay the evaluation of a prop, so the modal doesn't receive it when it first opens. They work like [Inertia's lazy data evaluation](https://inertiajs.com/docs/v3/data-props/partial-reloads#lazy-data-evaluation), so the data only loads once you ask for it.
 
-You can make a prop lazy by using the `lazy` method and simply passing a callback that returns the data you want to load.
+To make a prop lazy, use Inertia's `optional` method and pass a callback that returns the data:
 
 ```php
-Inertia::modal('Team', [
+use Inertia\Inertia;
+
+// $team is the Team model of the route...
+
+return Inertia::modal('Teams/Show', [
     'team' => $team,
-    'members' => Inertia::lazy(fn () => $team->getMembers()),
+    'members' => Inertia::optional(fn () => $team->members),
 ]);
 ```
 
-Then in the frontend, you can use the `reload` method to load the lazy prop. For a deeper dive into how reload works, check out the [Reload Props](/reload-props) documentation.
+On the frontend, load the lazy prop with the `reload` method:
 
 ```vue
 <script setup>
-defineProps(['team', 'members']);
+defineProps(['team', 'members'])
 </script>
 
 <template>
     <Modal #default="{ reload }">
-        <button @click="reload({ only: ['members'] })">
+        <v-btn @click="reload({ only: ['members'] })">
             Show members
-        </button>
+        </v-btn>
 
         <div v-if="members?.length">
             <!-- Display members here -->
@@ -30,3 +34,5 @@ defineProps(['team', 'members']);
     </Modal>
 </template>
 ```
+
+See [Reload Props](/reload-props) for everything the `reload` method accepts. To load a lazy prop once part of the modal scrolls into view, see [Load When Visible](/load-when-visible).

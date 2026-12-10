@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTheme } from 'vuetify'
 import { VListItem } from 'vuetify/components/VList'
-import { ModalBtn, ModalLink } from '../../src'
+import { alert, confirm, Modal, ModalBtn, ModalLink } from '../../src'
 import ContactForm from '../components/ContactForm.vue'
 import type { User } from '../server'
 
@@ -17,18 +17,41 @@ const sections = {
         { label: 'Small', maxWidth: 'sm' },
         { label: 'Wide', maxWidth: '5xl' },
         { label: 'Fullscreen', fullscreen: true },
+        { label: 'Fullscreen on phones', fullscreenBelow: 'sm' },
+        { label: 'Sheet on phones', sheetBelow: 'sm' },
         { label: 'Slideover', slideover: true },
         { label: 'Slideover left', slideover: true, position: 'left' },
-        { label: 'Bottom sheet', slideover: true, position: 'bottom' },
+        { label: 'Slideover top', slideover: true, position: 'top' },
+        { label: 'Slideover bottom', slideover: true, position: 'bottom' },
     ],
     Behavior: [
         { label: 'Close explicitly', closeExplicitly: true },
         { label: 'No outside close', closeOnClickOutside: false },
+        { label: 'No Escape', closeOnEscape: false },
         { label: 'Navigate', navigate: true },
         { label: 'Prefetch', prefetch: true },
+        { label: 'Instant', instant: true },
         { label: 'Long content', href: '/terms' },
         { label: 'Local', href: '#contact' },
     ],
+    'Stacked modals': [
+        { label: 'Cascade', stack: 'cascade' },
+        { label: 'Dim', stack: 'dim' },
+        { label: 'Blur', stack: 'blur' },
+        { label: 'Hide', stack: 'hide' },
+        { label: 'None', stack: 'none' },
+    ],
+}
+
+async function ask() {
+    const confirmed = await confirm({
+        title: 'Delete all users?',
+        description: 'This demo keeps them.',
+        confirmText: 'Delete',
+        variant: 'destructive',
+    })
+
+    await alert(confirmed ? 'Confirmed' : 'Cancelled')
 }
 </script>
 
@@ -74,11 +97,21 @@ const sections = {
                                 </ModalBtn>
                             </v-card-text>
                         </v-card>
+
+                        <v-card title="Dialogs" border flat>
+                            <v-card-text class="d-flex flex-wrap ga-2">
+                                <v-btn variant="tonal" @click="ask">Confirm</v-btn>
+                                <v-btn variant="tonal" @click="alert('Saved')">Alert</v-btn>
+                            </v-card-text>
+                        </v-card>
                     </v-col>
                 </v-row>
             </v-container>
         </v-main>
 
-        <ContactForm />
+        <!-- A local modal: its content mounts when it opens. -->
+        <Modal name="contact" title="Contact" description="A local modal, declared on the page">
+            <ContactForm />
+        </Modal>
     </v-app>
 </template>

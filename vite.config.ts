@@ -19,7 +19,13 @@ export default defineConfig({
         projects: [
             {
                 extends: true,
-                test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node' },
+                test: {
+                    name: 'unit',
+                    include: ['tests/unit/**/*.test.ts'],
+                    environment: 'node',
+                    // Vuetify's components import their CSS, which Node cannot load.
+                    server: { deps: { inline: ['vuetify'] } },
+                },
             },
             {
                 extends: true,

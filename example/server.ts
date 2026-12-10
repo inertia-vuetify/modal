@@ -2,7 +2,7 @@ import { HttpCancelledError, type HttpClient, type Page } from '@inertiajs/core'
 import { http } from '@inertiajs/vue3'
 
 // Stands in for a Laravel app with the inertiaui/modal package, so the demo runs as a static site.
-// Responses mirror what Laravel sends, including the redirects after form submissions.
+// Responses mirror what Laravel sends, including the redirects and flash data after form submissions.
 
 export interface User {
     id: number
@@ -25,10 +25,15 @@ interface Route {
     deferred?: Record<string, () => Promise<unknown>>
     /** Makes it a modal route that renders over this URL when visited directly, like `Inertia::modal()->baseRoute()`. */
     baseUrl?: string
+    /** Like `Inertia::modal()->replace()`: the modal takes the place of the top modal. */
+    replace?: boolean
 }
 
 const version = '1'
 const latency = 300
+
+// What a redirect carries to the next response, like Laravel's session.
+let session: { errors: Errors; flash: Props } = { errors: {}, flash: {} }
 
 const roles: Role[] = [
     { name: 'Admin', description: 'Manages users and settings' },
@@ -123,10 +128,14 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
     })
 }
 
-async function toPage(route: Route, url: URL, headers: Record<string, string>, errors: Errors) {
+const path = (url: string | undefined) => (url ? new URL(url, location.href).pathname : undefined)
+
+async function render(url: URL, headers: Record<string, string>): Promise<Props> {
+    // Unknown URLs, like a created user's after a reload resets the data, land on the home page.
+    const route = dispatch(pages, url.pathname) ?? pages['/'](0)!
     const deferred = route.deferred ?? {}
     const only = headers['x-inertia-partial-component'] === route.component ? headers['x-inertia-partial-data']?.split(',') : undefined
-    const props: Props = { errors, ...route.props }
+    const props: Props = { errors: session.errors, ...route.props }
 
     for (const key of only ?? []) {
         if (deferred[key]) {
@@ -134,41 +143,32 @@ async function toPage(route: Route, url: URL, headers: Record<string, string>, e
         }
     }
 
-    return {
+    if (route.baseUrl && !only) {
+        // The page beneath the modal: the base of the open modals, the page the request came from, or the base route.
+        const candidates = [
+            path(headers['x-inertiaui-modal-base-url']),
+            headers['x-inertia'] ? location.pathname : undefined,
+            route.baseUrl,
+        ]
+
+        props._inertiaui_modal = {
+            baseUrl: candidates.find((candidate) => candidate && candidate !== url.pathname),
+            replace: !!route.replace,
+        }
+    }
+
+    const page = {
         component: route.component,
         props: only ? Object.fromEntries(Object.entries(props).filter(([key]) => key === 'errors' || only.includes(key))) : props,
         url: url.pathname + url.search,
         version,
+        flash: session.flash,
         deferredProps: !only && Object.keys(deferred).length ? { default: Object.keys(deferred) } : undefined,
     }
-}
 
-async function render(url: URL, headers: Record<string, string>, errors: Errors = {}): Promise<Props> {
-    const route = dispatch(pages, url.pathname)
+    session = { errors: {}, flash: {} }
 
-    // Unknown URLs, like a created user's after a reload resets the data, land on the home page.
-    if (!route) {
-        return render(new URL('/', url), headers, errors)
-    }
-
-    const { deferredProps, ...page } = await toPage(route, url, headers, errors)
-
-    if (!route.baseUrl) {
-        return { ...page, deferredProps }
-    }
-
-    const modalPage = { ...page, meta: deferredProps ? { deferredProps } : {} }
-
-    if (headers['x-inertiaui-modal']) {
-        return modalPage
-    }
-
-    // Any other visit renders the base page with the modal in a prop, under the modal's URL.
-    const header = headers['x-inertiaui-modal-base-url']
-    const baseUrl = header && new URL(header).pathname !== url.pathname ? header : new URL(route.baseUrl, url).href
-    const base = await render(new URL(baseUrl), headers, errors)
-
-    return { ...base, props: { ...(base.props as Props), _inertiaui_modal: { ...modalPage, id: null, baseUrl } }, url: modalPage.url }
+    return page
 }
 
 async function handle(method: string, url: URL, headers: Record<string, string>, data: unknown): Promise<Props> {
@@ -178,10 +178,11 @@ async function handle(method: string, url: URL, headers: Record<string, string>,
 
     const errors = dispatch(actions, `${method.toUpperCase()} ${url.pathname}`, data as Partial<User>) ?? {}
 
-    // Laravel redirects failed validation to the previous URL, and back() to the modal's base URL.
-    const redirect = Object.keys(errors).length ? location.href : headers['x-inertiaui-modal-base-url'] || location.href
+    // Failed validation redirects back with the errors, and a save with `back()->closeModal()`.
+    session = Object.keys(errors).length ? { errors, flash: {} } : { errors: {}, flash: { _inertiaui_modal_close: 'top' } }
 
-    return render(new URL(redirect), headers, errors)
+    // With modals open, back() leads to the page beneath them.
+    return render(new URL(headers['x-inertiaui-modal-base-url'] || location.href, location.href), headers)
 }
 
 export const server: HttpClient = {

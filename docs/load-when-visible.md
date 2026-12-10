@@ -1,28 +1,30 @@
 # Load When Visible
 
-Just like with regular Inertia pages, you can make modal props optional, meaning they are not evaluated and passed to the frontend until needed. You may combine this with the `WhenVisible` component to load a prop only when an element becomes visible in the viewport.
+Like regular Inertia pages, a modal may have optional props, which the server only evaluates and sends once the modal asks for them. Combined with the `WhenVisible` component, a prop loads once an element scrolls into view.
 
-> [!WARNING] This feature requires Inertia.js v2.0.
+## Make a Prop Optional
 
-## Make a prop optional
-
-To make a prop optional, simply call the `optional` method and pass a callback that returns the actual data:
+To make a prop optional, call Inertia's `optional` method and pass a callback that returns the data:
 
 ```php
-Inertia::modal('Invoice/Overview', [
+use Inertia\Inertia;
+
+// $invoice is the Invoice model of the route...
+
+return Inertia::modal('Invoices/Show', [
     'invoice' => $invoice,
-    'customer' => Inertia::optional(fn () => $invoice->getCustomer()),
+    'customer' => Inertia::optional(fn () => $invoice->customer),
 ]);
 ```
 
-## `WhenVisible` component
+## `WhenVisible` Component
 
-In your modal template, you may use the `WhenVisible` component to load a prop only when the component is in the viewport. This works exactly the same as Inertia's [built-in component](https://inertiajs.com/load-when-visible). In modals, you should import this component from the Modal package instead of the Inertia package.
+To load a prop once part of your modal scrolls into view, you may use the `WhenVisible` component. It works the same as Inertia's [built-in component](https://inertiajs.com/docs/v3/data-props/load-when-visible), but reloads the modal's props from the modal's URL, so import it from this package instead of Inertia. Outside a modal, the package's `WhenVisible` is Inertia's own:
 
 ```vue
 <script setup>
 import { WhenVisible } from '@inertiajs/vue3' // [!code --]
-import { WhenVisible, Modal } from '@inertia-vuetify/modal'
+import { Modal, WhenVisible } from '@inertia-vuetify/modal' // [!code ++]
 import { ref } from 'vue'
 
 defineProps({
@@ -34,22 +36,20 @@ const activeTab = ref('invoice')
 </script>
 
 <template>
-    <Modal>
-        <h1>Invoice {{ invoice.id }}</h1>
-
+    <Modal :title="`Invoice ${invoice.id}`">
         <!-- Tabs for switching between Invoice and Customer details -->
 
         <div v-show="activeTab === 'customer'">
-            <h2>Customer Details</h2>
-
             <WhenVisible data="customer">
-                <template #fallback> Loading customer... </template>
+                <template #fallback>
+                    <v-progress-linear indeterminate />
+                </template>
 
-                <CustomerComponent :customer="customer" />
+                <CustomerDetails :customer="customer" />
             </WhenVisible>
         </div>
     </Modal>
 </template>
 ```
 
-Please check out the [WhenVisible](https://inertiajs.com/load-when-visible) documentation for more information on how to use this component.
+See Inertia's [Load When Visible](https://inertiajs.com/docs/v3/data-props/load-when-visible) documentation for more on the `WhenVisible` component.

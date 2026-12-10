@@ -1,67 +1,64 @@
 # Mirror Map
 
-Where each upstream file lives in this package. Paths on the left are relative
+What each upstream file means for this package. Paths on the left are relative
 to the `inertiaui/modal` repository.
 
-## Protocol (Laravel package)
+## Imported, nothing local
 
-| Upstream | Defines | Local counterpart |
-| --- | --- | --- |
-| `src/Modal.php` | `X-InertiaUI-Modal` / `X-InertiaUI-Modal-Base-Url` headers, the `_inertiaui_modal` prop, the response shape, base-route rendering | `src/modalStack.ts`, `src/ModalRoot.vue`, `ModalResponseData` in `src/types.ts` |
-| `src/Redirector.php`, `src/helpers.php` | `back()` to the base URL | `src/ModalRoot.vue` closing logic |
-| `src/DispatchBaseUrlRequest.php` | rendering the base route for direct modal URLs | `src/ModalRoot.vue` |
-| `src/ModalVisit.php`, `src/ModalConfig.php`, `src/ModalType.php`, `src/ModalPosition.php` | PHP builders for visit options and config keys sent to the frontend | `VisitOptions` and `ModalTypeConfig` in `src/types.ts` |
+| Upstream | Role |
+| --- | --- |
+| `php/**` | Laravel package: `Inertia::modal`, `closeModal()`, `assertModal` |
+| `common/engine.ts`, `stack.ts`, `request.ts`, `inertia.ts`, `cache.ts`, `setup.ts`, `helpers.ts` | the engine inside `@inertiaui/modal-vue` |
+| `vue/src/HeadlessModal.ts`, `ModalRoot.ts`, `ModalLink.ts`, `Deferred.ts`, `WhenVisible.ts`, `InfiniteScroll.ts`, `context.ts`, `props.ts` | re-exported from `src/index.ts` |
 
-## Runtime (ported, same file names)
+## Contract the renderer follows
 
 | Upstream | Local |
 | --- | --- |
-| `vue/src/modalStack.ts` | `src/modalStack.ts`; its types in `src/types.ts`; `renderApp`/`withInertiaModal` in `src/app.ts` |
-| `vue/src/inertiauiModal.ts` | exports in `src/index.ts`; `visitModal` in `src/modalStack.ts` |
-| `vue/src/ModalRoot.vue`, `ModalRenderer.vue`, `HeadlessModal.vue`, `ModalLink.vue`, `Deferred.vue`, `WhenVisible.vue`, `useModal.ts`, `cache.ts`, `helpers.ts` | same names in `src/` |
-| `vue/src/config.ts` | `src/config.ts` (Vuetify defaults, `fullscreen`, max-width and position helpers) |
-| `vue/tests/*.test.js` | `tests/unit/*.test.ts` |
-| `vue/package.json` dependencies | root `package.json` |
-
-`@inertiaui/vanilla` stays an npm dependency: `src/helpers.ts` re-exports its
-helpers and `src/index.ts` exports it as `dialogUtils`.
+| `common/types.ts` (`ModalProps`, `ModalTypeConfig`, events) | read in `src/ModalContent.vue` through `context.config` |
+| `common/config.ts` (defaults, `confirm`, `loading`, `skeleton`) | `src/config.ts` sets the `confirm` and `loading` defaults |
+| `vue/src/context.ts` (`ModalContext`, slot props, `afterEnter`/`afterLeave`) | `src/Modal.vue`, `src/ModalContent.vue` |
+| `vue/src/inertiauiModal.ts` (export list) | `src/index.ts` |
 
 ## Presentation (behavior only)
 
 | Upstream | Local |
 | --- | --- |
-| `vue/src/Modal.vue` | `src/Modal.vue` (slot props, events, exposed methods) |
-| `vue/src/ModalContent.vue`, `vue/src/SlideoverContent.vue` | `src/ModalContent.vue` (one `v-dialog` for both) and `src/transitions.ts` |
+| `vue/src/Modal.ts` | `src/Modal.vue` |
+| `vue/src/ModalDialog.vue`, `backdrop.ts`, `common/dialog.ts`, `sheet.ts`, `swipe.ts`, `stackLayout.ts`, `motion.ts` | `src/ModalContent.vue`, `src/transitions.ts` |
+| `common/classes.ts`, `vue/src/styles.ts` | `im-` classes in `src/ModalContent.vue`; widths in `src/maxWidth.ts` |
+| `vue/src/ModalParts.ts` | `src/ModalParts.ts` |
 | `vue/src/CloseButton.vue` | `src/CloseButton.vue` |
-| `vue/src/constants.ts` | `getMaxWidth` in `src/config.ts` (pixel widths for the same tokens) |
+| `vue/src/AlertDialog.ts`, `common/dialogs.ts` | `src/AlertDialog.vue`, `src/dialogs.ts` |
+| `vue/src/ModalLoading.ts` | `src/ModalLoading.vue` |
 
-`src/ModalBtn.vue` and `src/keys.ts` have no upstream counterpart. The Vuetify
-contracts these files keep are the guardrails in `AGENTS.md`.
+`src/ModalBtn.vue` has no upstream counterpart.
 
 ## Follow-Up For Common Upstream Changes
 
-- Config key: `ModalTypeConfig` in `src/types.ts`, defaults in
-  `src/config.ts`, `modalPropNames`, props on `src/ModalLink.vue` and
-  `src/HeadlessModal.vue`, the Vuetify rendering in `src/ModalContent.vue`,
-  README props table, `docs/configuration.md`.
-- Slot prop, event, or exposed method of `HeadlessModal`: pass it through
-  `src/Modal.vue`, type it in `src/types.ts`, document it in the README.
-- `ModalLink` prop or event: `src/ModalLink.vue`; `ModalBtn` forwards attrs,
-  so only its docs change.
-- Export: `src/index.ts` and the README API section.
-- Protocol: `src/modalStack.ts`, `src/ModalRoot.vue`, `src/types.ts`, a demo
-  route, and an e2e test.
-- Dependency: root and demo `package.json`, Vite externals, demo
-  `resolve.dedupe`.
+- Option or config key: its Vuetify rendering in `src/ModalContent.vue`, a
+  browser test, `docs/configuration.md`, the README options table. An option
+  Vuetify cannot express goes under "Not supported" in `UPSTREAM.md` and
+  `docs/introduction.md`.
+- Slot prop, event, or exposed method of `HeadlessModal`: `src/Modal.vue`
+  forwards slot props and proxies the ref, so only docs change unless the
+  renderer must act on it.
+- `ModalLink` prop or event: nothing; `ModalBtn` forwards attrs. Docs only.
+- Export: `src/index.ts` and the README API section. A styled upstream export
+  needs a Vuetify version here instead of a re-export.
+- Text or option of `confirm()`/`alert()`: `src/dialogs.ts`,
+  `src/AlertDialog.vue`.
+- Dependency range: root and demo `package.json`, demo `resolve.dedupe`.
 
 ## Integration Touchpoints
 
-- `tests/browser/*.test.ts` - lifecycle and layout in real Vuetify dialogs.
+- `tests/browser/*.test.ts` - lifecycle, layout, routed modals through a fake
+  `http` client (`tests/browser/helpers.ts`).
+- `tests/unit/ssr.test.ts` - server render with `withModal`.
 - `demo-app/routes/web.php`, `demo-app/resources/js/pages/**` - routed modals.
-- `demo-app/tests/e2e/modals.spec.ts` - routed flows against the Laravel
-  package.
+- `demo-app/tests/e2e/modals.spec.ts` - flows against the Laravel package.
 - `demo-app/tests/Feature/ModalRoutesTest.php` - demo routes.
 - `demo-app/resources/js/app.ts`, `ssr.ts` - app and SSR setup.
 - `example/server.ts` - the static demo's in-browser copy of the Laravel
-  package's wire protocol; `example/pages/**`, `example/components/*.vue` -
-  its routed and local modals.
+  package's protocol; update it when `php/` changes responses, redirects, or
+  flash keys.

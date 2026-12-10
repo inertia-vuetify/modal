@@ -30,7 +30,7 @@ export default defineConfig({
             '@inertia-vuetify/modal': resolve(__dirname, '../src/index.ts'),
         },
         // The aliased adapter source lives outside this app; resolve its imports here to avoid duplicate runtimes.
-        dedupe: ['vue', 'vuetify', '@inertiajs/core', '@inertiajs/vue3', '@inertiaui/vanilla'],
+        dedupe: ['vue', 'vuetify', '@inertiajs/core', '@inertiajs/vue3', '@inertiaui/modal-vue'],
     },
     ssr: {
         noExternal: ['vuetify'],

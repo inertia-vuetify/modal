@@ -1,27 +1,29 @@
 # @inertia-vuetify/modal
 
-Open any Inertia.js route in a Vuetify modal, slideover, or bottom sheet without changing your routes or controllers. It works with the [`inertiaui/modal`](https://inertiaui.com/inertia-modal/docs) Laravel package and has the same API as its Vue frontend, [`@inertiaui/modal-vue`](https://github.com/inertiaui/modal), so switching is a matter of changing imports.
+Open any Inertia.js route in a Vuetify modal, slideover, or bottom sheet without changing your routes or controllers. The package is the Vuetify frontend for [Inertia Modal](https://inertiaui.com/inertia-modal/docs): it builds on [`@inertiaui/modal-vue`](https://github.com/inertiaui/modal) 4, re-exports its engine, and replaces its Tailwind components with a `v-dialog` and `v-card`. On the server, you use the [`inertiaui/modal`](https://github.com/inertiaui/modal) Laravel package as it is.
 
 Try it in the [live demo](https://modal-ary.pages.dev).
 
 ## Features
 
-- ✅ **Drop-in replacement** - Same API as `@inertiaui/modal-vue`, no Tailwind needed
+- ✅ **Same API as `@inertiaui/modal-vue` 4** - `Modal`, `ModalLink`, `visitModal`, `useModal` and the same options, no Tailwind needed
 - ✅ **Vuetify 4 styling** - `v-dialog`, `v-card` and your Vuetify theme, icons, locale and defaults
 - ✅ **Zero backend configuration** - Works with existing Inertia.js routes
-- ✅ **Modals, slideovers and bottom sheets** - Including fullscreen modals on phones
-- ✅ **Card layout** - Title and actions that stay in place while the content scrolls
-- ✅ **Unsaved-changes guard** - Veto closing with `before-close`
+- ✅ **Modals, slideovers and bottom sheets** - On four sides, fullscreen, or as a sheet on phones, with swipe to close
+- ✅ **Header and footer** - Title, description and actions that stay in place while the body scrolls
+- ✅ **Server-driven closing** - `back()->closeModal()`, with a result for the code that opened the modal
+- ✅ **Unsaved-changes guard** - Asks before closing, leaving the page, or going back
+- ✅ **Confirm and alert dialogs** - `confirm()` and `alert()` as Vuetify dialogs
 - ✅ **`ModalBtn`** - A Vuetify button that opens a modal and shows a loading state
-- ✅ **Nested/stacked modals** - Covered modals are blurred and hidden from assistive technology
+- ✅ **Nested/stacked modals** - Covered modals cascade, dim, blur or hide
+- ✅ **Modal URLs** - Browser history, direct visits, prefetching and instant modals
 - ✅ **TypeScript** - Typed props, slots, events and exposed methods
 
 ## Installation
 
 ```bash
+composer require inertiaui/modal:^4.0.0
 npm install @inertia-vuetify/modal
-# or
-bun add @inertia-vuetify/modal
 ```
 
 ### Requirements
@@ -30,15 +32,11 @@ This package requires these peer dependencies:
 
 - `vue` ^3.5.0
 - `vuetify` ^4.2.0
-- `@inertiajs/vue3` ^3.0.0
+- `@inertiajs/vue3` ^3.11.0 (and its `@inertiajs/core`)
 
-On the Laravel side, install the [`inertiaui/modal`](https://inertiaui.com/inertia-modal/docs) package (3.x) with Inertia Laravel 3:
+On the Laravel side, [`inertiaui/modal`](https://github.com/inertiaui/modal) 4 requires PHP 8.3+, Laravel 12 or 13, and `inertiajs/inertia-laravel` 3.8+.
 
-```bash
-composer require inertiaui/modal
-```
-
-The close button uses Vuetify's `$close` icon alias, so it follows whichever icon set you configured (Material Design Icons by default).
+The package installs `@inertiaui/modal-vue` as its own dependency, so import everything from `@inertia-vuetify/modal`. The close button uses Vuetify's `$close` icon alias, so it follows whichever icon set you configured.
 
 The package ships as ESM only and does not need a stylesheet import.
 
@@ -46,23 +44,22 @@ The package ships as ESM only and does not need a stylesheet import.
 
 ### 1. Configure Inertia.js
 
-Mount your app with `renderApp`:
+Install Vuetify and the modals in the `withApp` option of `createInertiaApp`:
 
 ```js
-import { createInertiaApp } from "@inertiajs/vue3";
-import { renderApp } from "@inertia-vuetify/modal";
-import { createApp } from "vue";
-import { createVuetify } from "vuetify";
+import { createInertiaApp } from '@inertiajs/vue3'
+import { withModal } from '@inertia-vuetify/modal'
+import { createVuetify } from 'vuetify'
 
 createInertiaApp({
-  setup({ el, App, props, plugin }) {
-    createApp({ render: renderApp(App, props) })
-      .use(plugin)
-      .use(createVuetify())
-      .mount(el);
-  },
-});
+    withApp(app, options) {
+        app.use(createVuetify())
+        withModal(app, options)
+    },
+})
 ```
+
+An app that mounts itself with a `setup` function wraps Inertia's `App` in `ModalRoot` instead; see [Custom App Mounting](docs/custom-app-mounting.md).
 
 ### 2. Link to the modal
 
@@ -70,14 +67,14 @@ createInertiaApp({
 
 ```vue
 <script setup>
-import { ModalBtn, ModalLink } from "@inertia-vuetify/modal";
+import { ModalBtn, ModalLink } from '@inertia-vuetify/modal'
 </script>
 
 <template>
-  <ModalBtn href="/users/create" color="primary">Create User</ModalBtn>
+    <ModalBtn href="/users/create" color="primary">Create User</ModalBtn>
 
-  <!-- Or a plain link -->
-  <ModalLink href="/users/create">Create User</ModalLink>
+    <!-- Or a plain link -->
+    <ModalLink href="/users/create">Create User</ModalLink>
 </template>
 ```
 
@@ -85,157 +82,176 @@ import { ModalBtn, ModalLink } from "@inertia-vuetify/modal";
 
 ```vue
 <script setup>
-import { Modal } from "@inertia-vuetify/modal";
+import { Modal } from '@inertia-vuetify/modal'
+import { useForm } from '@inertiajs/vue3'
+
+const form = useForm({ name: '' })
 </script>
 
 <template>
-  <Modal title="Create User">
-    <v-form id="create-user">
-      <!-- Form fields -->
-    </v-form>
+    <Modal title="Create User" description="Add a member to your team.">
+        <v-form id="create-user" @submit.prevent="form.post('/users')">
+            <v-text-field v-model="form.name" label="Name" :error-messages="form.errors.name" />
+        </v-form>
 
-    <template #actions="{ close }">
-      <v-btn variant="text" @click="close">Cancel</v-btn>
-      <v-btn type="submit" form="create-user" color="primary">Save</v-btn>
-    </template>
-  </Modal>
+        <template #footer="{ close }">
+            <v-btn variant="text" @click="close">Cancel</v-btn>
+            <v-btn type="submit" form="create-user" color="primary" :loading="form.processing">Save</v-btn>
+        </template>
+    </Modal>
 </template>
 ```
 
-With a `title` or `#title` slot and an `#actions` slot, the header and actions stay in place while the content scrolls, and the dialog is labelled by its title. Without them, the content fills the card and the close button floats in the corner.
+The `title` and `description` name the dialog for screen readers and render in a header, and the `#footer` slot renders in the card's actions. With `scroll="inside"`, both stay in place while the body scrolls.
 
-That's it! No backend changes needed.
+### 4. Close the modal from the controller
+
+A redirect back keeps the modal open, so validation errors show in it. Close it once the form succeeds:
+
+```php
+return back()->closeModal();
+```
 
 ## Usage Examples
 
-### Slideovers and bottom sheets
+### Slideovers, sheets and fullscreen
 
 ```vue
 <ModalBtn href="/settings" slideover>Settings</ModalBtn>
 <ModalBtn href="/settings" slideover position="left">Settings</ModalBtn>
-<ModalBtn href="/settings" slideover position="bottom">Settings</ModalBtn>
+<ModalBtn href="/filters" slideover position="bottom">Filters</ModalBtn>
+
+<!-- A modal that is a bottom sheet or fullscreen on small screens -->
+<ModalBtn href="/share" sheet-below="sm">Share</ModalBtn>
+<ModalBtn href="/posts/create" fullscreen-below="md">New Post</ModalBtn>
 ```
 
-### Size, position and fullscreen
+The breakpoints are Vuetify's display thresholds, so they follow `createVuetify({ display })`.
+
+### Size and position
 
 ```vue
 <ModalBtn href="/users/create" max-width="4xl">Create User</ModalBtn>
 <ModalBtn href="/users/create" position="top">Create User</ModalBtn>
 ```
 
-Centered modals turn fullscreen on phones (below Vuetify's `sm` breakpoint). Set `fullscreen` on the `Modal` to change that: `true`, `false`, a breakpoint name (`sm`, `md`, `lg`, `xl`, `xxl`) or pixel width to go fullscreen below, or `'mobile'` to follow your Vuetify `display.mobileBreakpoint`.
-
-```vue
-<Modal fullscreen="md">...</Modal>
-```
-
 ### Unsaved changes
 
-`before-close` runs before the close button, Escape, a backdrop click or `requestClose()` closes the modal. Return `false` (or a promise resolving to `false`) to keep it open; the dialog bounces to show the close was refused. `close()` skips the check, and so does the automatic close after a successful save:
+A guard asks in a Vuetify confirm dialog before unsaved changes get lost: on the close button, Escape, a click outside, a swipe, a visit to another page, and the Back button.
 
 ```vue
 <script setup>
-import { Modal } from "@inertia-vuetify/modal";
-import { useForm } from "@inertiajs/vue3";
+import { Modal, useModal } from '@inertia-vuetify/modal'
+import { useForm } from '@inertiajs/vue3'
 
-const form = useForm({ name: "" });
+const form = useForm({ name: '' })
 
-const confirmDiscard = () => !form.isDirty || confirm("Discard your changes?");
+useModal().guard(() => form.isDirty, 'Discard your changes?')
 </script>
-
-<template>
-  <Modal title="Edit" :before-close="confirmDiscard">
-    <v-form id="edit" @submit.prevent="form.put('/users/1')">
-      <v-text-field v-model="form.name" label="Name" :error-messages="form.errors.name" />
-    </v-form>
-
-    <template #actions="{ requestClose }">
-      <v-btn variant="text" @click="requestClose">Cancel</v-btn>
-      <v-btn type="submit" form="edit" color="primary">Save</v-btn>
-    </template>
-  </Modal>
-</template>
 ```
 
-When a form submission redirects back to the page under the modal, the modals close by themselves once the request finishes. Events emitted from the submission's `onSuccess` still reach their listeners.
+### Confirm and alert
+
+```js
+import { alert, confirm } from '@inertia-vuetify/modal'
+
+if (await confirm({ title: 'Delete the user?', confirmText: 'Delete', variant: 'destructive' })) {
+    router.delete(`/users/${user.id}`)
+}
+
+await alert('Export started')
+```
+
+### Results from nested modals
+
+A modal may hand a value back to the code that opened it, with `resolve(value)` in the browser or `back()->closeModal(result: ...)` on the server:
+
+```vue
+<ModalBtn href="/roles" @close="({ result }) => result && (form.role = result)">Change role</ModalBtn>
+```
 
 ### Local modal (no route required)
 
 ```vue
 <script setup>
-import { Modal, ModalBtn } from "@inertia-vuetify/modal";
+import { Modal, ModalBtn } from '@inertia-vuetify/modal'
 </script>
 
 <template>
-  <ModalBtn href="#confirm-delete" color="error">Delete Item</ModalBtn>
+    <ModalBtn href="#contact">Contact</ModalBtn>
 
-  <Modal name="confirm-delete" title="Delete item?">
-    <p>This cannot be undone.</p>
-
-    <template #actions="{ close }">
-      <v-btn variant="text" @click="close">Cancel</v-btn>
-      <v-btn color="error" @click="deleteItem">Delete</v-btn>
-    </template>
-  </Modal>
+    <Modal name="contact" title="Contact">
+        <!-- ... -->
+    </Modal>
 </template>
 ```
 
-Components rendered inside a modal can call `useModal()` to get the modal instance, including inside local modals.
+Components rendered inside a modal can call `useModal()` to get the modal, including inside local modals.
 
 ### Programmatic usage
 
 ```js
-import { visitModal } from "@inertia-vuetify/modal";
+import { visitModal } from '@inertia-vuetify/modal'
 
-visitModal("/users/create", {
-  config: { maxWidth: "lg", fullscreen: false },
-  onClose: () => console.log("Modal closed"),
-});
+const modal = await visitModal('/users/create', {
+    navigate: true,
+    config: { maxWidth: 'xl', scroll: 'inside' },
+})
+
+const { reason, result } = await modal.closed
 ```
 
 ## Configuration
 
 ### Modal props
 
-| Prop                     | Type                         | Default (modal / slideover) | Description                                                               |
-| ------------------------ | ---------------------------- | --------------------------- | ------------------------------------------------------------------------- |
-| `close-button`           | Boolean                      | `true`                      | Show the close button                                                     |
-| `close-explicitly`       | Boolean                      | `false`                     | Only close via the close button or programmatically                       |
-| `close-on-click-outside` | Boolean                      | `true`                      | Close when the backdrop is clicked                                        |
-| `max-width`              | String                       | `'2xl'` / `'md'`            | Maximum width, see below                                                  |
-| `padding-classes`        | String/Boolean               | `'pa-4 pa-sm-6'`            | Padding classes for the content; `false` removes padding                  |
-| `panel-classes`          | String/Boolean               | `''`                        | Extra classes for the content                                             |
-| `position`               | String                       | `'center'` / `'right'`      | `top`, `center`, `bottom` for modals; `left`, `right`, `bottom` for slideovers |
-| `slideover`              | Boolean                      | `false`                     | Render as a slideover instead of a modal                                  |
-| `fullscreen`             | Boolean/String/Number        | `'sm'` / `false`            | Fullscreen always, never, or below a breakpoint or width                  |
-| `title`                  | String                       | -                           | Header title; enables the card layout                                     |
-| `before-close`           | Function                     | -                           | Return `false` to keep the modal open                                     |
-| `dialog-props`           | Object                       | -                           | Extra `v-dialog` props, e.g. `{ scrim: 'primary' }`                       |
-| `card-props`             | Object                       | -                           | Extra `v-card` props, e.g. `{ color: 'surface-variant' }`                 |
+| Prop                     | Type                | Default (modal / slideover) | Description                                                           |
+| ------------------------ | ------------------- | --------------------------- | --------------------------------------------------------------------- |
+| `slideover`              | Boolean             | `false`                     | Render as a slideover instead of a modal                              |
+| `position`               | String              | `'center'` / `'right'`      | `top`, `center`, `bottom` for modals; a side for slideovers           |
+| `max-width`              | String              | `'lg'` / `'sm'`             | `sm` (384px) to `7xl` (1280px), or `full`                             |
+| `fullscreen`             | Boolean             | `false`                     | Fill the screen                                                       |
+| `fullscreen-below`       | String/`false`      | `false`                     | Fill the screen below a breakpoint (`sm` to `2xl`)                    |
+| `sheet-below`            | String/`false`      | `false`                     | Show as a bottom sheet below a breakpoint                             |
+| `scroll`                 | String              | `'outside'` / `'inside'`    | `inside` scrolls the body between the header and footer               |
+| `stack`                  | String              | `'cascade'`                 | Look while covered: `cascade`, `dim`, `blur`, `hide`, `none`          |
+| `close-button`           | Boolean             | `true`                      | Show the close button                                                 |
+| `close-explicitly`       | Boolean             | `false`                     | Only close via the close button or programmatically                   |
+| `close-on-click-outside` | Boolean             | `true`                      | Close on a click outside                                              |
+| `close-on-escape`        | Boolean             | `true`                      | Close on Escape                                                       |
+| `swipe-to-close`         | Boolean             | `true`                      | Close slideovers and sheets with a swipe toward their edge            |
+| `blocking`               | Boolean             | `true`                      | `false` leaves the page beneath usable                                |
+| `initial-focus`          | String/Element      | -                           | What to focus once the modal opens                                    |
+| `final-focus`            | String/Element      | -                           | What to focus once the modal closes, instead of the opener            |
+| `portal`                 | String/Element      | `'body'`                    | The element the dialog is attached to                                 |
+| `role`                   | String              | `'dialog'`                  | `dialog` or `alertdialog`                                             |
+| `part-classes`           | Object              | `{}`                        | Classes to add per part, e.g. `{ body: 'pa-8' }`                      |
+| `title`, `description`   | String              | -                           | Header texts that name and describe the dialog (`Modal` only)         |
+| `dialog-props`           | Object              | -                           | Extra `v-dialog` props, e.g. `{ scrim: 'primary' }` (`Modal` only)    |
+| `card-props`             | Object              | -                           | Extra `v-card` props, e.g. `{ color: 'surface-variant' }` (`Modal` only) |
 
-All props except `title`, `before-close`, `dialog-props` and `card-props` also work on `ModalLink`, `ModalBtn`, in `visitModal`'s `config`, and in `putConfig`. Props set on a link or visit win over the ones on the `Modal`.
-
-`max-width` takes the same tokens as `@inertiaui/modal-vue` (Tailwind's `max-w-*` scale) and maps them to the same widths: `sm` 384px, `md` 448px, `lg` 512px, `xl` 576px, `2xl` 672px, `3xl` 768px, `4xl` 896px, `5xl` 1024px, `6xl` 1152px, `7xl` 1280px. Unknown values fall back to `2xl`.
+All props except the `Modal`-only ones also work on `ModalLink`, `ModalBtn`, and in `visitModal`'s `config`. Props set on a link or visit win over the ones on the `Modal`, which win over the defaults from `putConfig`. See [Configuration](docs/configuration.md) for each of them.
 
 ### Default configuration
 
 ```js
-import { putConfig } from "@inertia-vuetify/modal";
+import { putConfig } from '@inertia-vuetify/modal'
 
 putConfig({
-  modal: {
-    maxWidth: "lg",
-    fullscreen: "md",
-  },
-  slideover: {
-    position: "left",
-  },
-});
+    stack: 'blur',
+    modal: {
+        maxWidth: 'xl',
+        fullscreenBelow: 'sm',
+    },
+    slideover: {
+        position: 'left',
+    },
+})
 
-putConfig("modal.closeButton", false);
+putConfig('modal.closeButton', false)
 ```
 
-Keys you leave out keep their defaults. `resetConfig()` restores them.
+With an object, the keys you leave out get their defaults; a dot-notation key leaves the others as they are. `resetConfig()` restores the defaults.
 
 ### Vuetify defaults
 
@@ -243,27 +259,29 @@ Style every modal through Vuetify's [global defaults](https://vuetifyjs.com/en/f
 
 ```js
 createVuetify({
-  defaults: {
-    InertiaModal: {
-      VDialog: {
-        scrim: "primary",
-        VCard: { rounded: "xl" },
-        VBtn: { variant: "tonal" },
-      },
+    defaults: {
+        InertiaModal: {
+            VDialog: {
+                scrim: 'primary',
+                VCard: { rounded: 'xl' },
+                VBtn: { variant: 'tonal' },
+            },
+        },
     },
-  },
-});
+})
 ```
 
 ## API Reference
 
 ### `<Modal>`
 
-**Slots:** `default`, `title` and `actions`. Each receives the modal's page props plus `close()`, `requestClose()`, `reload()`, `setOpen(open)`, `emit(event, ...args)`, `getParentModal()`, `getChildModal()`, `isOpen`, `onTopOfStack` and `config`.
+**Slots:** `default`, `header` and `footer`. Each receives the modal's props plus `close()`, `resolve(result)`, `reload()`, `setOpen(open)`, `emit(event, ...args)`, `getParentModal()`, `getChildModal()`, `id`, `index`, `isOpen`, `onTopOfStack`, `loading`, `config` and `modalContext`.
 
-**Events:** `@close`, `@focus`, `@blur`, `@success`, `@after-leave`, plus any event emitted from the modal (for example `@user-created`).
+**Events:** `@close`, `@close-prevented`, `@focus`, `@blur`, `@success`, `@after-enter`, `@after-leave`, plus any event emitted from the modal (for example `@user-created`).
 
-**Methods (via ref):** `close()`, `reload()`, `setOpen(open)`, `emit(event, ...args)`, `getParentModal()`, `getChildModal()`, and the `isOpen`, `onTopOfStack`, `config`, `id` and `index` getters.
+**Methods (via ref):** `close()`, `resolve(result)`, `reload()`, `setOpen(open)`, `emit(event, ...args)`, `getParentModal()`, `getChildModal()`, and the `isOpen`, `onTopOfStack`, `config`, `props`, `id` and `index` getters.
+
+`ModalHeader`, `ModalTitle`, `ModalDescription` and `ModalFooter` render the same card parts anywhere in the default slot.
 
 ### `<ModalBtn>`
 
@@ -271,74 +289,70 @@ A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` pro
 
 ### `<ModalLink>`
 
-Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `navigate`, `prefetch` and `cache-for`, and emits `@start`, `@success`, `@error`, `@close`, `@after-leave`, `@prefetching` and `@prefetched`. Ctrl/Cmd/Shift/Alt-clicks on a link are left to the browser, so they still open a new tab or window.
+Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `navigate`, `replace`, `instant`, `progress`, `before-close`, `prefetch`, `cache-for` and `cache-tags`, and emits `@start`, `@success`, `@error`, `@close`, `@close-prevented`, `@after-enter`, `@after-leave`, `@focus`, `@blur`, `@prefetching` and `@prefetched`. Ctrl/Cmd-clicks on a link are left to the browser, so they still open a new tab.
 
 ### Functions
 
-- `useModal()` - The current modal instance
-- `visitModal(url, options)` - Open a modal programmatically
+- `useModal()` - The modal the component renders in, or `null` outside a modal
+- `visitModal(url, options)` - Open a modal programmatically; resolves to the modal
+- `confirm(options)`, `alert(options)` - Vuetify confirm and alert dialogs
 - `putConfig(key, value)`, `getConfig(key)`, `resetConfig()` - Default configuration
-- `getMaxWidth(token)`, `getDialogLocation(position)` - The width and location mapping this package uses
+- `prefetch(url, options)`, `flushPrefetchedModals(tags)` - Prefetch cache
+- `useModalStack()` - The open modals and `closeAll()`
+- `getMaxWidth(token)` - The width of a `max-width` value
 
-The package also exports `HeadlessModal`, `ModalRoot`, `Deferred`, `WhenVisible`, `useModalStack`, `prefetch`, `withInertiaModal`, `modalPropNames`, `ModalInstance` and `dialogUtils` with the same API as `@inertiaui/modal-vue`.
+The package also exports `HeadlessModal`, `ModalRoot`, `withModal`, `Deferred`, `WhenVisible`, `InfiniteScroll` and the types of `@inertiaui/modal-vue`.
 
 ## Styling
 
-Modals use your Vuetify theme, so colors, elevation and typography follow it. Use `panel-classes` and `padding-classes` for utility classes, `card-props` and `dialog-props` for one modal, and the `InertiaModal` defaults for all of them.
+Modals use your Vuetify theme, so colors, elevation and typography follow it. Use `card-props` and `dialog-props` for one modal, `part-classes` for single parts, and the `InertiaModal` defaults for all of them.
 
-For further customization, target the `im-` classes: `im-modal-dialog`, `im-modal-wrapper`, `im-modal-title`, `im-modal-content`, `im-modal-actions`, the matching `im-slideover-*` classes, `im-slideover-left`, `im-slideover-bottom` and `im-close-button`. Dialogs are teleported, so use global (unscoped) selectors.
+For further customization, target the `im-` classes: `im-modal-dialog`, `im-modal-content` (the card), `im-modal-header`, `im-modal-title`, `im-modal-description`, `im-modal-body`, `im-modal-footer`, the matching `im-slideover-*` classes, `im-close-button` and `im-sheet-handle`. Dialogs are teleported, so use global (unscoped) selectors. See [Styling](docs/styling.md).
 
 ## Server-side rendering
 
-Vuetify components import their own CSS, so let Vite bundle this package and Vuetify for the SSR build, and pass `ssr: true` to Vuetify:
+`withApp` also runs on the server. Vuetify components import their own CSS, so let Vite bundle this package and Vuetify for the SSR build, and pass `ssr: true` to Vuetify:
 
 ```js
 // vite.config.js
 export default defineConfig({
-  ssr: {
-    noExternal: ["vuetify", "@inertia-vuetify/modal"],
-  },
-});
+    ssr: {
+        noExternal: ['vuetify', '@inertia-vuetify/modal'],
+    },
+})
 ```
 
 ```js
-// ssr.js
-createSSRApp({ render: renderApp(App, props) })
-  .use(plugin)
-  .use(createVuetify({ ssr: true }));
+createInertiaApp({
+    withApp(app, options) {
+        app.use(createVuetify({ ssr: options.ssr }))
+        withModal(app, options)
+    },
+})
 ```
 
-The base page renders on the server, but the modal itself appears once the app hydrates: Vuetify renders overlays on the client only.
+The base page renders on the server. On a direct visit to a modal URL, the server renders a skeleton, and the modal opens once the app hydrates.
+
+## Known limits
+
+- `useNativeDialog` has no effect, and `persistent` in `dialog-props` is not supported (use `close-explicitly`).
+- The `confirm` prop of `ModalLink`/`ModalBtn` opens the unstyled Tailwind dialog of the original package; call `confirm()` and then `visitModal()` instead ([inertiaui/modal#318](https://github.com/inertiaui/modal/issues/318)).
+- With `createInertiaApp({ progress: false })`, also set `putConfig('progress', false)` ([inertiaui/modal#317](https://github.com/inertiaui/modal/issues/317)).
+
+See [Known Limits](docs/introduction.md#known-limits) for the full list.
+
+## Documentation
+
+- Getting started: [Introduction](docs/introduction.md), [Requirements](docs/requirements.md), [Installation](docs/installation.md), [Custom App Mounting](docs/custom-app-mounting.md), [Upgrade Guide](docs/upgrade-guide.md)
+- Modals: [Basic Usage](docs/basic-usage.md), [Configuration](docs/configuration.md), [Modal Layout](docs/modal-layout.md), [Styling](docs/styling.md), [Close Modal](docs/close-modal.md), [Confirm and Alert Dialogs](docs/confirm-dialogs.md), [Local Modals](docs/local-modals.md), [Programmatic Usage](docs/programmatic-usage.md)
+- Routing and stacks: [Base Route / URL](docs/base-route-url.md), [Nested / Stacked Modals](docs/nested-stacked-modals.md), [Event Bus](docs/event-bus.md), [Prefetching and Instant Modals](docs/prefetching.md)
+- Props: [Modal Props](docs/modal-props.md), [Reload Props](docs/reload-props.md), [Deferred Props](docs/deferred-props.md), [Lazy Props](docs/lazy-props.md), [Load When Visible](docs/load-when-visible.md), [Infinite Scroll](docs/infinite-scroll.md)
+- More: [Headless Mode](docs/headless-mode.md), [Testing](docs/testing.md)
 
 ## Migration
 
-### From @inertiaui/modal-vue
-
-1. Replace the imports, everywhere:
-
-   ```js
-   // Before
-   import { Modal, ModalLink } from "@inertiaui/modal-vue";
-
-   // After
-   import { Modal, ModalLink } from "@inertia-vuetify/modal";
-   ```
-
-2. Uninstall `@inertiaui/modal-vue`. Importing from both packages would give you two separate modal stacks.
-
-3. Replace Tailwind classes in `padding-classes`, `panel-classes` and `putConfig` with Vuetify utility classes. `useNativeDialog` has no effect.
-
-4. Ensure Vuetify 4.2+ is installed and configured.
-
-### From @gigerit/inertia-modal-vuetify 2.x
-
-- The package is now `@inertia-vuetify/modal`. Uninstall `@gigerit/inertia-modal-vuetify`, install `@inertia-vuetify/modal`, and update your imports.
-- Vuetify `^4.2.0` is required, and the package is ESM only.
-- The package no longer depends on `@inertiaui/modal-vue`. Import everything from `@inertia-vuetify/modal` and uninstall it.
-- `max-width` tokens use the same widths as `@inertiaui/modal-vue` (`2xl` is now 672px instead of 896px).
-- Centered modals are fullscreen on phones; pass `fullscreen: false` to `putConfig({ modal: { ... } })` to opt out.
-- The close button floats in the top corner, or sits in the header when the modal has a title, instead of taking its own row.
-- `ModalLink :as="VBtn"` can become `ModalBtn`.
+- From `@inertia-vuetify/modal` 3.x: follow the [Upgrade Guide](docs/upgrade-guide.md).
+- From `@inertiaui/modal-vue` 4: install this package, change the imports to `@inertia-vuetify/modal`, remove the `theme.css` import, and replace Tailwind classes in `part-classes` and `putConfig` with Vuetify utility classes. Check the [known limits](docs/introduction.md#known-limits).
 
 ## Development
 
@@ -365,7 +379,7 @@ MIT
 
 ## Credits
 
-The modal runtime (stack, routing, `HeadlessModal`, `ModalLink`, ...) started as a port of [InertiaUI Modal](https://github.com/inertiaui/modal) by Pascal Baljet / Protone Media, which also provides the Laravel package this one works with. See [LICENSE](LICENSE).
+The modal engine is [InertiaUI Modal](https://github.com/inertiaui/modal) by Pascal Baljet / Protone Media, which also provides the Laravel package this one works with. See [LICENSE](LICENSE).
 
 ## Related Packages
 

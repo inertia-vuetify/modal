@@ -1,28 +1,41 @@
 # Deferred Props
 
-Just like regular Inertia pages, you can defer a prop for your modal so that it loads asynchronously after the modal has been rendered. This can improve the initial rendering speed of the modal.
+Like regular Inertia pages, a modal may defer a prop, so it loads after the modal has opened. This lets the modal open faster.
 
-> [!WARNING] This feature requires Inertia.js v2.0.
+## Make a Prop Deferred
 
-## Make a prop deferred
-
-Deferring modal props works exactly the same as [deferring page props](https://inertiajs.com/deferred-props) in Inertia. You may use the `defer` method and pass a callback that returns the actual data:
+Deferring modal props works the same as [deferring page props](https://inertiajs.com/docs/v3/data-props/deferred-props) in Inertia. Use the `defer` method and pass a callback that returns the data:
 
 ```php
-Inertia::modal('Invoice/Overview', [
+use Inertia\Inertia;
+
+// $invoice is the Invoice model of the route...
+
+return Inertia::modal('Invoices/Show', [
     'invoice' => $invoice,
-    'lines' => Inertia::defer(fn () => $invoice->getLines()),
+    'lines' => Inertia::defer(fn () => $invoice->lines),
+]);
+```
+
+Once the modal opens, the package requests its deferred props from the modal's URL. Props in the same group load together, with one request per group, as on a regular page. To put props in a group, pass its name as the second argument of `defer`:
+
+```php
+return Inertia::modal('Invoices/Show', [
+    'invoice' => $invoice,
+    'lines' => Inertia::defer(fn () => $invoice->lines),
+    'payments' => Inertia::defer(fn () => $invoice->payments, 'billing'),
+    'refunds' => Inertia::defer(fn () => $invoice->refunds, 'billing'),
 ]);
 ```
 
 ## `Deferred` Component
 
-In your modal template, you can use the `Deferred` component to render the deferred props. However, instead of importing the component from the Inertia package, you should import the component from the Modal package.
+To render deferred props in your modal, use the `Deferred` component from this package instead of the one from Inertia. Inertia's own component reads the props of the page beneath the modals. Outside a modal, the package's `Deferred` is Inertia's own, so you may import it from this package everywhere:
 
 ```vue
 <script setup>
 import { Deferred } from '@inertiajs/vue3' // [!code --]
-import { Deferred, Modal } from '@inertia-vuetify/modal'
+import { Deferred, Modal } from '@inertia-vuetify/modal' // [!code ++]
 
 defineProps({
     invoice: Object,
@@ -31,16 +44,16 @@ defineProps({
 </script>
 
 <template>
-    <Modal>
-        <h1>Invoice {{ invoice.id }}</h1>
-
+    <Modal :title="`Invoice ${invoice.id}`">
         <Deferred data="lines">
-            <template #fallback> Loading invoice lines... </template>
+            <template #fallback>
+                <v-progress-linear indeterminate />
+            </template>
 
-            <InvoiceLinesComponent :lines="lines" />
+            <InvoiceLines :lines="lines" />
         </Deferred>
     </Modal>
 </template>
 ```
 
-Please check out the [Deferred Props](https://inertiajs.com/deferred-props) documentation for more information on how to use the `Deferred` component.
+See Inertia's [Deferred Props](https://inertiajs.com/docs/v3/data-props/deferred-props) documentation for more on the `Deferred` component.

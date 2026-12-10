@@ -1,23 +1,23 @@
 ---
 name: sync-inertia-modal-upstream
-description: Use when checking upstream inertiaui/modal (the Laravel package or @inertiaui/modal-vue) for new commits or releases, porting its fixes, features, or wire-protocol changes into this package's runtime, or updating UPSTREAM.md.
+description: Use when checking upstream inertiaui/modal (the Laravel package or @inertiaui/modal-vue) for new releases, raising the @inertiaui/modal-vue dependency, mapping new upstream options, slot props, or dialog behavior into the Vuetify renderer, or updating UPSTREAM.md.
 ---
 
 # Sync Inertia Modal Upstream
 
 ## Overview
 
-`src/` owns a TypeScript port of `@inertiaui/modal-vue`'s runtime and talks to
-the `inertiaui/modal` Laravel package over its wire protocol. Syncing means
-reviewing every upstream commit since the one recorded in `UPSTREAM.md` and
-porting what applies: protocol changes always, runtime fixes and features by
-decision, Tailwind presentation only as behavior. Nothing is installed from
-upstream except `@inertiaui/vanilla`.
+The runtime is the published `@inertiaui/modal-vue`; `src/` only renders it
+with Vuetify. Engine and protocol fixes reach users through the dependency
+range without a sync. A sync reviews upstream since the commit recorded in
+`UPSTREAM.md` for what the renderer must follow: new or changed options, slot
+props, exports, the `HeadlessModal` lifecycle, and behavior of upstream's
+styled dialog that users expect from ours.
 
 ## Required Reading
 
-1. `AGENTS.md` - guardrails (wire protocol, public API, Vuetify contracts).
-2. `UPSTREAM.md` - synced commit and the divergences to keep.
+1. `AGENTS.md` - guardrails (Vuetify contracts, public API).
+2. `UPSTREAM.md` - reviewed commit, divergences, unsupported options.
 3. `references/adapter-mirror-map.md` - upstream file -> local file.
 4. `references/upgrade-checklist.md` - gap checks, verification, metadata.
 5. `references/upstream-tracker-template.md` - `UPSTREAM.md` format.
@@ -33,86 +33,73 @@ gh release list -R inertiaui/modal --limit 5
 npm view @inertiaui/modal-vue version
 ```
 
-The range starts at `UPSTREAM.md`'s synced commit and ends at the user's
-target, or upstream `HEAD` (branch `3.x`; there is no `main`). Clone outside
-the repo:
+The range starts at `UPSTREAM.md`'s reviewed commit and ends at the user's
+target, or the newest release tag on branch `4.x`. Clone outside the repo:
 
 ```sh
 TMP="$(mktemp -d)"
 git clone https://github.com/inertiaui/modal.git "$TMP/modal"
-git -C "$TMP/modal" checkout <target>
-git -C "$TMP/modal" log --oneline <synced>..<target>
-git -C "$TMP/modal" diff --stat <synced>..<target>
+git -C "$TMP/modal" log --oneline <reviewed>..<target>
+git -C "$TMP/modal" diff --stat <reviewed>..<target> -- common vue php docs
 ```
 
 ### 2. Triage every commit
 
 Classify each commit in the range with the mirror map:
 
-- **Protocol** - Laravel `src/*.php`: headers, the `_inertiaui_modal` prop,
-  the modal response shape, redirects. Port: the demo runs the Laravel package
-  at the target version, so a missed change breaks it.
-- **Runtime** - ported `vue/src` files. Port unless a divergence in
-  `UPSTREAM.md` already covers it.
-- **Presentation** - upstream's Tailwind components. Port the behavior into
-  the Vuetify components; skip class and markup changes.
-- **Docs** - adapt to `docs/` when the behavior exists here.
-- **Other** - React, CI, upstream demo: skip.
+- **Engine** - `common/` except the DOM helpers, `php/`, and the headless
+  parts of `vue/src`. Nothing to port. Check only whether it changes a type,
+  default, or lifecycle the renderer relies on.
+- **Contract** - `common/types.ts`, `common/config.ts`, `vue/src/props.ts`,
+  `vue/src/context.ts`, `vue/src/HeadlessModal.ts`, `vue/src/ModalRoot.ts`,
+  `vue/src/ModalLink.ts`, `vue/src/inertiauiModal.ts`. New options, slot
+  props, config keys, and exports: map them.
+- **Presentation** - `vue/src/ModalDialog.vue`, `AlertDialog.ts`,
+  `ModalLoading.ts`, `ModalParts.ts`, `CloseButton.vue`, and the DOM helpers
+  in `common/`. Port the behavior into the Vuetify components; skip classes
+  and markup.
+- **Docs** - `docs/v4`: adapt to `docs/` when the behavior exists here.
+- **Other** - React, CI, playground: skip.
 
-Report new user-facing features to the user with a decision each (port now,
-defer, skip) and the reason before porting them. The step is done when every
-commit in the range has a class and a decision.
+Report new user-facing features to the user with a decision each (map now,
+defer, document as unsupported) before implementing them. A major upstream
+version is a planning task, not a sync. The step is done when every commit has
+a class and a decision.
 
-### 3. Port
+### 3. Apply
 
-For each ported change, diff the upstream file and apply it to the local file
-of the same name, in TypeScript and local style:
+- Raise `@inertiaui/modal-vue` in root `package.json` only when `src/` needs
+  the new version; otherwise the caret range already covers it. Raise the
+  demo's `inertiaui/modal` and npm packages to the target either way.
+- Map each contract change with the follow-up list in the mirror map.
+- A browser test covers each mapped behavior and fails without it.
+- When upstream closes a gap listed in `UPSTREAM.md` (replaceable alert
+  dialog, headless entry, a fixed bug), delete the local code or note that
+  covered it.
 
-```sh
-git -C "$TMP/modal" diff <synced>..<target> -- vue/src/modalStack.ts
-```
+### 4. Verify
 
-- Keep every divergence listed in `UPSTREAM.md`. When upstream fixes one the
-  same way, take upstream's code and drop the divergence entry.
-- Port upstream's tests for the change (`vue/tests/*.test.js` ->
-  `tests/unit/*.test.ts`) and check that each fails without the port.
-- New config keys, slot props, events, exports, or `ModalLink` props follow
-  the follow-up list in the mirror map.
-- Protocol changes need a demo route and an e2e test in
-  `demo-app/tests/e2e/modals.spec.ts`.
+Run the commands and smoke list in `references/upgrade-checklist.md`. The
+browser tests are the check that a new engine version still drives the
+renderer. The step is done when every command passes or the failure is
+reported.
 
-### 4. Refresh dependencies
+### 5. Record
 
-- Match `@inertiaui/vanilla` to the range upstream's `vue/package.json`
-  requires, in root `package.json` and `demo-app/package.json`.
-- Raise `@inertiajs/*` and `vue` peer minimums only to what ported code needs.
-- Move the demo to the target Laravel package:
-  `cd demo-app && composer require inertiaui/modal:<version>`.
-- Run `bun install` at the root and `npm install` in `demo-app`.
-
-### 5. Verify
-
-Run the verification commands and smoke tests in
-`references/upgrade-checklist.md`. The step is done when every command passes
-or the failure is reported.
-
-### 6. Record
-
-- Update `UPSTREAM.md` from `references/upstream-tracker-template.md`:
-  synced commit, ported changes, the divergence list, residual risk.
+- Update `UPSTREAM.md` from `references/upstream-tracker-template.md`.
 - Update `README.md` and `docs/` for consumer-visible changes, and `AGENTS.md`
   for durable rules.
-- Upstream bugs found while porting: ask the user before reporting them to
+- Upstream bugs found on the way: ask the user before reporting them to
   `inertiaui/modal`.
 
-Report the synced range, each commit's decision, files changed, verification
+Report the reviewed range, each commit's decision, files changed, verification
 results, and residual risk.
 
 ## Stop Conditions
 
-- A protocol change without enough context to port it: stop and report the
-  commit and the open decision.
+- The renderer would need an export upstream does not publish: stop and
+  report it; do not copy upstream source into `src/`.
 - Unrelated dirty files overlap required edits: preserve them and make the
   smallest compatible change.
-- Duplicate Vue, Vuetify, or Inertia runtimes after install: fix the metadata
-  or demo dedupe before claiming the sync complete.
+- Two copies of `@inertiaui/modal-vue`, Vue, Vuetify, or Inertia after
+  install: fix the metadata or demo dedupe before claiming the sync complete.

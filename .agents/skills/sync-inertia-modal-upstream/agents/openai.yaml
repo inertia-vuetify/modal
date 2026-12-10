@@ -1,4 +1,4 @@
 interface:
   display_name: "Sync Inertia Modal Upstream"
-  short_description: "Port upstream InertiaUI Modal changes"
-  default_prompt: "Use $sync-inertia-modal-upstream to port the latest upstream InertiaUI Modal changes into this package."
+  short_description: "Follow upstream InertiaUI Modal releases"
+  default_prompt: "Use $sync-inertia-modal-upstream to review the latest upstream InertiaUI Modal release for this package."

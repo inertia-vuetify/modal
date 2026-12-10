@@ -1,45 +1,111 @@
 # Reload Props
 
-Just like [regular Inertia pages](https://inertiajs.com/partial-reloads), the props of a modal can be reloaded without a full page refresh. You can use the `reload` method from the slot props of the `Modal` component:
+Like [regular Inertia pages](https://inertiajs.com/docs/v3/data-props/partial-reloads), a modal may reload its props without a full page refresh. The request goes to the modal's own URL, and the page beneath the modals stays as it is. To reload the props, use the `reload` slot prop of the `Modal` component:
 
 ```vue
 <script setup>
-defineProps(['permissions', 'roles']);
+defineProps(['permissions', 'roles'])
 </script>
 
 <template>
     <Modal #default="{ reload }">
-        <button @click="reload()">
+        <v-btn @click="reload()">
             Reload all
-        </button>
+        </v-btn>
     </Modal>
 </template>
 ```
 
-You can pass an object to the `reload` method to specify which props to reload:
+To reload only some props, pass the `only` or `except` option:
 
 ```js
-reload({ except: ['roles'] })
 reload({ only: ['permissions'] })
+reload({ except: ['roles'] })
 ```
 
-Just like regular Inertia requests, you can also pass additional data and headers.
+Like regular Inertia requests, a reload may send data and headers, and use another HTTP method:
 
 ```js
 reload({ data: { email: 'john.doe@example.com' } })
 reload({ headers: { 'X-Custom-Header': 'value' } })
+reload({ method: 'post' })
 ```
 
-Alternatively, you can use the `ref` attribute to get a reference to the modal component and call the method on it.
+After a reload, the modal takes the URL of the response, so the data of a `GET` reload stays in the query string of later reloads. To keep the modal's URL as it is, pass the `preserveUrl` option:
+
+```js
+reload({ data: { search: 'john' }, preserveUrl: true })
+```
+
+Props the server marks with `Inertia::merge` or `Inertia::deepMerge` are merged into the current props instead of replacing them. To replace a merge prop instead, pass its name to the `reset` option:
+
+```js
+reload({ reset: ['activities'] })
+```
+
+Laravel sends the validation errors with every response, so a partial reload clears the errors the modal received. Deferred props, polls, and the `WhenVisible` and `InfiniteScroll` components keep them, unless the response has new errors. To do the same for a reload, pass the `preserveErrors` option:
+
+```js
+reload({ only: ['roles'], preserveErrors: true })
+```
+
+## Lifecycle Events
+
+To track the state of a reload, you may pass Inertia-style lifecycle callbacks to the `reload` method:
 
 ```vue
 <script setup>
-import { ref } from 'vue';
+import { ref } from 'vue'
 
-const modalRef = ref(null);
+const loading = ref(false)
+
+function reloadWithEvents(reload) {
+    reload({
+        only: ['permissions'],
+        onStart: () => {
+            loading.value = true
+        },
+        onSuccess: (props) => {
+            console.log('Reload successful', props)
+        },
+        onError: (error) => {
+            console.error('Reload failed', error)
+        },
+        onFinish: () => {
+            loading.value = false
+        },
+    })
+}
+</script>
+
+<template>
+    <Modal #default="{ reload }">
+        <v-btn :loading @click="reloadWithEvents(reload)">
+            Reload permissions
+        </v-btn>
+    </Modal>
+</template>
+```
+
+The `reload` method accepts the following lifecycle callbacks:
+
+- `onStart`: Called when the reload request starts.
+- `onSuccess`: Called when the reload succeeds. It receives the modal's props after the reload.
+- `onError`: Called when the reload fails. It receives the error.
+- `onFinish`: Called once the reload completes, after it succeeded or failed.
+
+The `reload` method also returns a promise, which resolves once the reload has finished.
+
+Alternatively, you may use the `ref` attribute to get a reference to the modal component and call its `reload` method:
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const modalRef = ref(null)
 
 function reloadPermissions() {
-    modalRef.value.reload({ only: ['permissions'] });
+    modalRef.value.reload({ only: ['permissions'] })
 }
 </script>
 
@@ -50,28 +116,52 @@ function reloadPermissions() {
 </template>
 ```
 
-## Example with Nested / Stacked Modal
+A child component of the modal may call the `reload` method of the [`useModal`](/modal-props#accessing-props-using-usemodal) function as well.
 
-The `reload` function is great to combine with [nested modals](/nested-stacked-modals). For example, you can reload the parent modal when the child modal is closed:
+## Polling
+
+To reload a modal's props on an interval, such as the status of an export, you may use the `poll` method of the `useModal` function. It takes the interval in milliseconds and the same options as `reload`, and returns an object with `start` and `stop` functions:
 
 ```vue
 <script setup>
-defineProps(['roles']);
+import { useModal } from '@inertia-vuetify/modal'
+
+defineProps(['export'])
+
+const modal = useModal()
+
+modal.poll(2000, { only: ['export'] })
+</script>
+```
+
+Polling stops once the modal closes. To start polling later, such as from a button, pass `autoStart: false` as the third argument and call `start` yourself:
+
+```js
+const { start, stop } = modal.poll(2000, { only: ['export'] }, { autoStart: false })
+```
+
+## Example With Nested / Stacked Modal
+
+The `reload` function also helps with [nested modals](/nested-stacked-modals). For example, you may reload the parent modal once the child modal closes:
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+defineProps(['roles'])
+
+const roleId = ref(null)
 </script>
 
 <template>
     <Modal #default="{ reload }">
-        <select name="role_id">
-            <option v-for="role in roles" :key="role.id" :value="role.id">
-                {{ role.name }}
-            </option>
-        </select>
+        <v-select v-model="roleId" label="Role" :items="roles" item-title="name" item-value="id" />
 
-        <ModalLink href="/roles/create" @close="reload">
+        <ModalBtn href="/roles/create" @close="reload({ only: ['roles'] })">
             Add Role
-        </ModalLink>
+        </ModalBtn>
     </Modal>
 </template>
 ```
 
-In this example, a new role can be created in the child modal. When the child modal is closed, the parent modal will reload the `roles` prop to reflect the new role so that it appears in the select dropdown.
+In this example, the child modal creates a new role. Once it closes, the parent modal reloads its `roles` prop, so the new role appears in the select.

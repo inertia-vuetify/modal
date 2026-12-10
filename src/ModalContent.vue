@@ -1,238 +1,423 @@
+<script lang="ts">
+import type { ModalInstance } from '@inertiaui/modal-vue'
+
+// The element that had focus when each modal opened. An instant modal renders twice, because its
+// page replaces its loading panel: the second dialog finds the modal here and takes over.
+const openers = new WeakMap<ModalInstance, HTMLElement | null>()
+</script>
+
 <script setup lang="ts">
-import { markAriaHidden } from '@inertiaui/vanilla'
-import { computed, onBeforeUnmount, onMounted, provide, ref, toRef, useId, useTemplateRef, watch } from 'vue'
-import { useDefaults, useDisplay, useRtl } from 'vuetify'
-import { VCard, VCardActions, VCardItem } from 'vuetify/components/VCard'
+import { useModalStack, type ClosePreventedEvent, type ModalBreakpoint, type ModalContext } from '@inertiaui/modal-vue'
+import { computed, provide, reactive, ref, useTemplateRef, watch, watchEffect, type CSSProperties } from 'vue'
+import { useDefaults, useDisplay, useRtl, type Anchor } from 'vuetify'
+import { VCard, VCardText } from 'vuetify/components/VCard'
 import { VDialog } from 'vuetify/components/VDialog'
+import { Touch as vTouch } from 'vuetify/directives/touch'
 import CloseButton from './CloseButton.vue'
-import { getConfig, getDialogLocation, getMaxWidth } from './config'
-import { requestCloseKey } from './keys'
-import { slideTransition } from './transitions'
-import type { BeforeClose, ModalConfig, ModalContext } from './types'
+import { getMaxWidth } from './maxWidth'
+import { labelsKey, ModalDescription, ModalFooter, ModalHeader, ModalTitle } from './ModalParts'
+import { panelTransition, reducedMotion } from './transitions'
+
+type Edge = 'left' | 'right' | 'top' | 'bottom'
 
 const props = defineProps<{
-    modalContext: ModalContext
-    config: ModalConfig
+    context: ModalContext
     title?: string
-    beforeClose?: BeforeClose
+    description?: string
     dialogProps?: Record<string, unknown>
     cardProps?: Record<string, unknown>
 }>()
 
-const emit = defineEmits<{ 'after-leave': [] }>()
-
-const slots = defineSlots<{
-    default(props: { requestClose: () => Promise<void> }): unknown
-    title?(props: { requestClose: () => Promise<void> }): unknown
-    actions?(props: { requestClose: () => Promise<void> }): unknown
-}>()
-
-// Local modals have no ModalRenderer, so this is what lets their content call useModal().
-provide('modalContext', toRef(props, 'modalContext'))
-provide(requestCloseKey, requestClose)
+const slots = defineSlots<{ default?(): unknown; header?(): unknown; footer?(): unknown }>()
 
 // Scopes `createVuetify({ defaults: { InertiaModal: { VDialog: { ... } } } })` to these modals.
 useDefaults({}, 'InertiaModal')
 
+// The parent keys this component by modal, so the context never changes.
+const { context } = props
+const modal = context.instance
+const config = context.config
+
+const { stack } = useModalStack()
 const { isRtl } = useRtl()
 const display = useDisplay()
-const titleId = useId()
-const entered = ref(false)
 const dialog = useTemplateRef<InstanceType<typeof VDialog>>('dialog')
+const entered = ref(false)
 
-// Read before the dialog takes focus: the transition grows from it and focus returns to it.
-const trigger =
-    typeof document !== 'undefined' && document.activeElement !== document.body ? (document.activeElement as HTMLElement | null) : null
+const labels = reactive({ title: false, description: false })
+provide(labelsKey, labels)
 
-const type = computed(() => (props.config.slideover ? 'slideover' : 'modal'))
-const hasTitle = computed(() => !!props.title || !!slots.title)
-const showCloseButton = computed(() => props.config.closeButton !== false)
+const takesOver = openers.has(modal)
 
-const fullscreen = computed(() => {
-    const value = props.config.fullscreen
+// Read before the dialog takes focus: the transition grows from the element and focus returns to it.
+function rememberOpener() {
+    openers.set(modal, document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null))
+}
 
-    if (value === 'mobile') {
-        return display.mobile.value
-    }
+if (!takesOver) {
+    rememberOpener()
+}
 
-    if (typeof value === 'string') {
-        return display.width.value < display.thresholds.value[value]
-    }
+const type = computed(() => (config.value.slideover ? 'slideover' : 'modal'))
 
-    return typeof value === 'number' ? display.width.value < value : !!value
-})
+// Breakpoints are Vuetify's display thresholds, so they follow the app's `createVuetify({ display })`.
+const below = (breakpoint: ModalBreakpoint | false) =>
+    !!breakpoint && display.width.value < display.thresholds.value[breakpoint === '2xl' ? 'xxl' : breakpoint]
+
+const fullscreen = computed(() => config.value.fullscreen || below(config.value.fullscreenBelow))
+const sheet = computed(() => !fullscreen.value && below(config.value.sheetBelow))
+
+/** The screen edge a slideover or sheet is attached to: it slides in from there and a swipe toward it closes it. */
+/** The direction that leads off-screen at each edge. */
+const outward: Record<Edge, [x: number, y: number]> = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] }
+
+// A slideover with a position that is no edge, such as a modal's `center`, sits on the right like the original package's.
+const edge = computed<Edge | null>(() =>
+    sheet.value ? 'bottom' : config.value.slideover ? (config.value.position in outward ? (config.value.position as Edge) : 'right') : null,
+)
+
+// Vuetify's dialog transition cannot skip its entrance, and changing the kind of a transition
+// remounts the content, so the kind is fixed when the dialog mounts.
+const transition =
+    edge.value || takesOver
+        ? panelTransition(() => {
+              const [x, y] = edge.value ? outward[edge.value] : [0, 0]
+
+              return edge.value ? { transform: `translate(${x * 100}%, ${y * 100}%)` } : { opacity: 0, transform: 'scale(0.95)' }
+          }, takesOver)
+        : fullscreen.value
+          ? 'dialog-bottom-transition'
+          : undefined
 
 const layout = computed(() => {
-    const { maxWidth, position, slideover } = props.config
-    const contentClass = [`im-${type.value}-dialog`, { [`im-slideover-${position}`]: slideover && position !== 'right' }]
+    const { maxWidth, position } = config.value
 
-    if (!slideover) {
-        return fullscreen.value
-            ? { fullscreen: true, transition: 'dialog-bottom-transition', contentClass }
-            : { location: getDialogLocation(position), maxWidth: getMaxWidth(maxWidth), target: trigger ?? undefined, contentClass }
+    if (fullscreen.value) {
+        return { fullscreen: true }
     }
 
-    if (position === 'bottom') {
+    if (!edge.value) {
+        return { location: position as Anchor, maxWidth: getMaxWidth(maxWidth), target: openers.get(modal) ?? undefined }
+    }
+
+    if (edge.value === 'top' || edge.value === 'bottom') {
+        // Spans the width of the screen and takes its height from its content.
         return {
-            location: 'bottom' as const,
+            location: edge.value as Anchor,
             width: '100%',
-            maxWidth: getMaxWidth(maxWidth),
-            fullscreen: fullscreen.value,
-            contentClass,
-            transition: slideTransition('translateY(100%)'),
+            maxWidth: '100%',
+            maxHeight: sheet.value ? '85dvh' : '100%',
         }
     }
 
-    // Slideover sides are physical like upstream, while Vuetify locations follow the text direction.
-    const left = position === 'left'
-
     return {
-        location: left !== isRtl.value ? ('left' as const) : ('right' as const),
+        // Slideover sides are physical like the original package, while Vuetify locations follow the text direction.
+        location: ((edge.value === 'left') !== isRtl.value ? 'left' : 'right') as Anchor,
         width: '100%',
-        maxWidth: getMaxWidth(maxWidth),
+        maxWidth: getMaxWidth(maxWidth, 'sm'),
         height: '100%',
         maxHeight: '100%',
-        fullscreen: fullscreen.value,
-        contentClass,
-        transition: slideTransition(`translateX(${left ? '-100%' : '100%'})`),
     }
 })
 
-// Only the top modal dims the page; leaving it unset keeps Vuetify defaults and dialogProps in charge.
-const scrim = computed(() => (props.modalContext.onTopOfStack ? (props.dialogProps?.scrim as string | boolean | undefined) : false))
+/** How many open modals cover this one. */
+const depth = computed(() => stack.value.slice(context.index.value + 1).filter((other) => other.isOpen).length)
 
-const contentStyle = computed(() => ({
-    margin: props.config.slideover && !fullscreen.value ? 0 : undefined,
-    filter: props.modalContext.onTopOfStack ? undefined : 'blur(4px)',
-    transition: 'filter 0.3s',
-}))
+// The stack styles of the original package's theme, without measuring the panels in front.
+const stackStyle = computed<CSSProperties>(() => {
+    const levels = depth.value
+    const style = config.value.stack
 
-let closing = false
+    if (!levels || style === 'none') {
+        return {}
+    }
 
-async function requestClose() {
-    if (closing) {
+    if (style === 'hide') {
+        return { opacity: 0 }
+    }
+
+    if (style === 'blur') {
+        return { filter: 'blur(4px)' }
+    }
+
+    if (style === 'dim') {
+        return { filter: 'brightness(0.5)' }
+    }
+
+    // Cascade: toward the edge that stays free, which is up for modals and away from the screen edge otherwise.
+    const [x, y] = edge.value ? outward[edge.value].map((axis) => -axis) : [0, config.value.position === 'top' ? 1 : -1]
+    const scale = 1 - 0.05 * levels
+    // Scaling shrinks toward the center, so half of what it takes off moves the free edge back in place.
+    const shift = `calc(${(1 - scale) * 50}% + ${levels}rem)`
+
+    return {
+        scale,
+        translate: `calc(${x} * ${shift}) calc(${y} * ${shift})`,
+        filter: `brightness(${1 - 0.08 * levels})`,
+        opacity: levels >= 3 ? 0 : undefined,
+    }
+})
+
+// The engine can open a modal beneath open ones, such as the base page of a direct visit that is
+// itself a modal. Vuetify puts the dialog it activates last on top, so this one waits its turn.
+const covered = () => stack.value.slice(context.index.value + 1).some((other) => other.isOpen && openers.has(other))
+const ready = ref(!covered())
+
+watchEffect(() => {
+    if (context.isOpen.value && !covered()) {
+        ready.value = true
+    }
+})
+
+const open = computed(() => context.isOpen.value && ready.value)
+let shown = open.value
+
+const attach = computed(() => {
+    const { portal } = config.value
+
+    // Vuetify teleports to the body by default, also when the selector matches nothing.
+    return typeof portal === 'string'
+        ? portal === 'body'
+            ? undefined
+            : (document.querySelector<HTMLElement>(portal) ?? undefined)
+        : (portal ?? undefined)
+})
+
+const bindings = computed(() => {
+    const { blocking, scroll } = config.value
+
+    return {
+        ...layout.value,
+        transition,
+        // Only the body scrolls, between the header and footer.
+        scrollable: scroll === 'inside' || sheet.value || undefined,
+        attach: attach.value,
+        // A kept local modal stays mounted while it is closed.
+        eager: modal.keepMounted || undefined,
+        // The page stays usable beneath a modal that does not block it.
+        ...(blocking ? {} : { scrollStrategy: 'none' as const, retainFocus: false, captureFocus: false }),
+        ...props.dialogProps,
+        contentClass: [
+            `im-${type.value}-dialog`,
+            { [`im-slideover-${edge.value}`]: config.value.slideover && edge.value !== 'right' },
+            props.dialogProps?.contentClass ?? props.dialogProps?.['content-class'],
+        ],
+        modelValue: open.value,
+        // Only the top modal dims the page; leaving it unset keeps Vuetify defaults and dialogProps in charge.
+        scrim: context.onTopOfStack.value && blocking ? (props.dialogProps?.scrim as string | boolean | undefined) : false,
+        // Closing goes through the engine, which Vuetify asks by updating the model.
+        persistent: false,
+        // Browser back belongs to Inertia and the engine.
+        closeOnBack: false,
+        contentProps: {
+            style: {
+                margin: edge.value && !fullscreen.value ? 0 : undefined,
+                // Only between the enter and leave transitions, which animate other properties of the same element.
+                transition:
+                    entered.value && context.isOpen.value && !reducedMotion()
+                        ? ['translate', 'scale', 'filter', 'opacity']
+                              .map((property) => `${property} 0.4s cubic-bezier(0.32, 0.72, 0, 1)`)
+                              .join()
+                        : undefined,
+                ...stackStyle.value,
+            },
+        },
+    }
+})
+
+// Vuetify reports an outside click before it asks to close, and Escape only asks to close.
+let outside = false
+
+function onUpdateModelValue(value: boolean) {
+    const reason = outside ? 'outside' : 'escape'
+    outside = false
+
+    // Stacked modals render beside this one, so Vuetify reports clicks in them as outside clicks.
+    if (!value && context.onTopOfStack.value) {
+        dismiss(reason)
+    }
+}
+
+const ownsFocus = () => !!dialog.value?.contentEl?.contains(document.activeElement)
+let dismissing = false
+
+/** Closes for a reason the options may refuse, like the original package: a refusal bounces the panel. */
+async function dismiss(reason: ClosePreventedEvent['reason']) {
+    const { blocking, closeExplicitly, closeOnClickOutside, closeOnEscape } = config.value
+
+    // A modal that does not block the page ignores outside clicks, and Escape unless the focus is in it.
+    if (dismissing || (!blocking && (reason === 'outside' || (reason === 'escape' && !ownsFocus())))) {
         return
     }
 
-    closing = true
+    const preventedBy = closeExplicitly
+        ? 'closeExplicitly'
+        : reason === 'escape'
+          ? !closeOnEscape && 'closeOnEscape'
+          : reason === 'outside' && !closeOnClickOutside && 'closeOnClickOutside'
+
+    // A before-close callback may take a while, and a second attempt must not run it again.
+    dismissing = true
 
     try {
-        if ((await props.beforeClose?.()) === false) {
+        if (preventedBy || (!(await context.close(reason)) && context.isOpen.value)) {
+            context.emit('close-prevented', { reason, preventedBy: preventedBy || 'beforeClose' } satisfies ClosePreventedEvent)
             dialog.value?.animateClick()
-        } else {
-            props.modalContext.close()
         }
     } finally {
-        closing = false
+        dismissing = false
     }
 }
 
-// How to handle the close v-dialog emits right after click:outside.
-let outsideClick: 'close' | 'refuse' | 'ignore' = 'close'
+// Vuetify's touch directive keeps the handlers it gets when it mounts, so each one checks the current state.
+const swipe = Object.fromEntries(
+    Object.entries({ left: 'left', right: 'right', up: 'top', down: 'bottom' }).map(([direction, toward]) => [
+        direction,
+        ({ offsetX, offsetY }: { offsetX: number; offsetY: number }) => {
+            // Vuetify reports a swipe after 16px, which is too eager to close a panel.
+            if (
+                config.value.swipeToClose &&
+                edge.value === toward &&
+                entered.value &&
+                context.onTopOfStack.value &&
+                Math.hypot(offsetX, offsetY) >= 64
+            ) {
+                dismiss('swipe')
+            }
+        },
+    ]),
+)
 
-function onClickOutside() {
-    if (!props.modalContext.onTopOfStack) {
-        // Stacked modals render beside this one, so Vuetify reports clicks in them as outside clicks.
-        outsideClick = 'ignore'
-    } else if (!props.config.closeExplicitly && props.config.closeOnClickOutside === false) {
-        // v-dialog has no separate outside-click switch.
-        outsideClick = 'refuse'
-    }
+function focusTarget(target: string | HTMLElement | null, root: ParentNode | null | undefined) {
+    return typeof target === 'string' ? root?.querySelector<HTMLElement>(target) : target
 }
 
-function onUpdateModelValue(open: boolean) {
-    const action = outsideClick
-    outsideClick = 'close'
-
-    if (open || action === 'ignore') {
-        return
-    }
-
-    if (action === 'refuse') {
-        dialog.value?.animateClick()
-    } else {
-        requestClose()
-    }
+function onAfterEnter() {
+    entered.value = true
+    // Vuetify focuses the dialog itself unless the focus is already in it.
+    focusTarget(config.value.initialFocus, dialog.value?.contentEl)?.focus()
+    context.afterEnter()
 }
 
 function onAfterLeave() {
-    emit('after-leave')
-    props.modalContext.afterLeave()
+    entered.value = false
+    context.afterLeave()
 }
 
-let restoreAppElement: (() => void) | null = null
+watch(
+    open,
+    (value) => {
+        shown ||= value
 
-function onOpenChange(open: boolean) {
-    const appElement = getConfig('appElement')
+        if (value && !entered.value && modal.keepMounted) {
+            // A kept modal that opens again.
+            rememberOpener()
+        }
+    },
+    { flush: 'sync' },
+)
 
-    if (open) {
-        if (typeof appElement === 'string') {
-            restoreAppElement ??= markAriaHidden(appElement)
+watch(
+    context.isOpen,
+    (isOpen) => {
+        if (isOpen) {
+            return
         }
 
-        return
-    }
+        if (!shown) {
+            // The dialog never opened, so there is no leave transition that tells the engine.
+            context.afterLeave()
+        }
 
-    entered.value = false
-    restoreAppElement?.()
-    restoreAppElement = null
-    trigger?.focus({ preventScroll: true })
+        // When the modals beneath close along, the lowest one returns the focus. A modal that does not
+        // block the page leaves the focus where the user moved it.
+        const elsewhere = !config.value.blocking && document.activeElement !== document.body && !ownsFocus()
+
+        if (!elsewhere && stack.value.slice(0, context.index.value).every((other) => other.isOpen)) {
+            ;(focusTarget(config.value.finalFocus, document) ?? openers.get(modal))?.focus({ preventScroll: true })
+        }
+    },
+    { flush: 'post' },
+)
+
+if (takesOver) {
+    // The scrim of the loading panel left without a transition, so this one must not fade in.
+    const stop = watch(
+        () => dialog.value?.scrimEl,
+        (scrim) => {
+            if (!scrim) {
+                return
+            }
+
+            stop()
+            scrim.style.transition = 'none'
+            scrim.style.opacity = 'var(--v-overlay-opacity)'
+
+            const release = () =>
+                scrim.classList.contains('fade-transition-enter-active')
+                    ? requestAnimationFrame(release)
+                    : (scrim.style.transition = scrim.style.opacity = '')
+
+            requestAnimationFrame(release)
+        },
+        { flush: 'post' },
+    )
 }
-
-onMounted(() => watch(() => props.modalContext.isOpen, onOpenChange, { immediate: true, flush: 'post' }))
-onBeforeUnmount(() => onOpenChange(false))
 </script>
 
 <template>
     <VDialog
         ref="dialog"
-        v-bind="{ ...layout, ...dialogProps }"
-        :model-value="modalContext.isOpen"
-        :persistent="(config.closeExplicitly && modalContext.onTopOfStack) || undefined"
-        :scrim
-        :close-on-back="false"
-        :content-props="{ style: contentStyle }"
-        :aria-labelledby="hasTitle ? titleId : undefined"
-        :aria-hidden="!modalContext.onTopOfStack || undefined"
-        :data-inertiaui-modal-id="modalContext.id"
-        :data-inertiaui-modal-index="modalContext.index"
-        @click:outside="onClickOutside"
+        v-bind="bindings"
+        :role="config.role"
+        :aria-modal="config.blocking ? 'true' : 'false'"
+        :aria-labelledby="labels.title ? context.titleId : undefined"
+        :aria-describedby="labels.description ? context.descriptionId : undefined"
+        :aria-hidden="!open || !context.onTopOfStack.value || undefined"
+        :data-inertiaui-modal-id="context.id"
+        :data-inertiaui-modal-index="context.index.value"
+        @click:outside="outside = true"
         @update:model-value="onUpdateModelValue"
-        @after-enter="entered = true"
+        @after-enter="onAfterEnter"
         @after-leave="onAfterLeave"
     >
         <VCard
-            :class="`im-${type}-wrapper`"
-            :rounded="config.slideover ? 0 : undefined"
+            v-touch="swipe"
+            :class="[`im-${type}-wrapper`, `im-${type}-content`, config.partClasses.panel]"
+            :rounded="sheet ? '0 t-xl' : edge ? 0 : undefined"
+            :data-stack="config.stack"
+            :data-stack-depth="depth || undefined"
             :data-inertiaui-modal-entered="entered"
             v-bind="cardProps"
         >
-            <VCardItem v-if="hasTitle" :class="`im-${type}-title`">
-                <template #title>
-                    <span :id="titleId">
-                        <slot name="title" :request-close="requestClose">{{ title }}</slot>
-                    </span>
-                </template>
+            <div
+                v-if="sheet && config.swipeToClose"
+                :class="['im-sheet-handle mx-auto mt-2 rounded-pill flex-shrink-0', config.partClasses.sheetHandle]"
+                style="width: 40px; height: 4px; background: currentColor; opacity: 0.3"
+                aria-hidden="true"
+            />
 
-                <template v-if="showCloseButton" #append>
+            <ModalHeader v-if="title || description || slots.header">
+                <ModalTitle v-if="title">{{ title }}</ModalTitle>
+                <ModalDescription v-if="description">{{ description }}</ModalDescription>
+                <slot name="header" />
+
+                <template v-if="config.closeButton" #append>
                     <CloseButton />
                 </template>
-            </VCardItem>
+            </ModalHeader>
 
-            <div v-else-if="showCloseButton" class="position-absolute top-0 pa-2" style="inset-inline-end: 0; z-index: 1">
+            <div v-else-if="config.closeButton" class="position-absolute top-0 pa-2" style="inset-inline-end: 0; z-index: 1">
                 <CloseButton />
             </div>
 
-            <div
-                :class="[`im-${type}-content`, config.paddingClasses, config.panelClasses]"
-                :style="{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', paddingTop: hasTitle ? 0 : undefined }"
-            >
-                <slot :request-close="requestClose" />
-            </div>
+            <VCardText v-if="slots.default" :class="[`im-${type}-body`, config.partClasses.body]">
+                <slot />
+            </VCardText>
 
-            <VCardActions v-if="slots.actions" :class="`im-${type}-actions`">
-                <slot name="actions" :request-close="requestClose" />
-            </VCardActions>
+            <ModalFooter v-if="slots.footer">
+                <slot name="footer" />
+            </ModalFooter>
         </VCard>
     </VDialog>
 </template>

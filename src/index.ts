@@ -1,15 +1,30 @@
-export * as dialogUtils from '@inertiaui/vanilla'
-export type { CleanupFunction, EscapeKeyOptions, FocusTrapOptions } from '@inertiaui/vanilla'
+export {
+    Deferred,
+    flushPrefetchedModals,
+    getConfig,
+    HeadlessModal,
+    InfiniteScroll,
+    ModalLink,
+    ModalRoot,
+    prefetch,
+    useModal,
+    useModalStack,
+    visitModal,
+    WhenVisible,
+    withModal,
+} from '@inertiaui/modal-vue'
+export type * from '@inertiaui/modal-vue'
 
-export { renderApp, withInertiaModal } from './app'
-export { getConfig, getDialogLocation, getMaxWidth, putConfig, resetConfig } from './config'
-export { default as Deferred } from './Deferred.vue'
-export { default as HeadlessModal } from './HeadlessModal.vue'
-export { default as Modal } from './Modal.vue'
+import type { HeadlessModal } from '@inertiaui/modal-vue'
+import ModalComponent from './Modal.vue'
+
+// Modal hands its attributes to HeadlessModal, so it takes that component's props and listeners as well.
+export const Modal = ModalComponent as unknown as new () => InstanceType<typeof ModalComponent> & {
+    $props: InstanceType<typeof HeadlessModal>['$props']
+}
+
+export { putConfig, resetConfig } from './config'
+export { alert, confirm } from './dialogs'
+export { getMaxWidth } from './maxWidth'
 export { default as ModalBtn } from './ModalBtn.vue'
-export { default as ModalLink } from './ModalLink.vue'
-export { default as ModalRoot } from './ModalRoot.vue'
-export { initFromPageProps, ModalInstance, modalPropNames, prefetch, useModalStack, visitModal, type ModalStack } from './modalStack'
-export type * from './types'
-export { default as useModal } from './useModal'
-export { default as WhenVisible } from './WhenVisible.vue'
+export { ModalDescription, ModalFooter, ModalHeader, ModalTitle } from './ModalParts'
