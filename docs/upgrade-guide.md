@@ -17,6 +17,7 @@ Version 3.x carried its own port of the `@inertiaui/modal-vue` 3 runtime. Versio
 - [Changed Defaults](#changed-defaults)
 - [Panel and Padding Classes](#panel-and-padding-classes)
 - [Fullscreen](#fullscreen)
+- [Bottom Slideovers](#bottom-slideovers)
 - [CSS Classes](#css-classes)
 - [Redirecting Back From a Modal](#redirecting-back-from-a-modal)
 - [Direct Visits to Modal URLs](#direct-visits-to-modal-urls)
@@ -33,6 +34,9 @@ Version 3.x carried its own port of the `@inertiaui/modal-vue` 3 runtime. Versio
 - [The `close` Event and Reload Callbacks](#the-close-event-and-reload-callbacks)
 - [The `Modal` Class](#the-modal-class)
 - [Dusk Macros](#dusk-macros)
+- [Headless Mode](#headless-mode)
+- [The `getMaxWidth` Function](#the-getmaxwidth-function)
+- [Known Limits](#known-limits)
 
 ## Updating Dependencies
 
@@ -238,6 +242,19 @@ putConfig('modal.fullscreenBelow', '2xl') // [!code ++]
 
 The breakpoints are still Vuetify's display thresholds, not the Tailwind widths that the documentation of the original package lists. The new [`sheetBelow`](/configuration#sheet-below) option uses the same breakpoints.
 
+## Bottom Slideovers
+
+**Likelihood Of Impact: Medium**
+
+In 3.x, a slideover with `position="bottom"` was a bottom sheet as wide as its `max-width`. In 4.0, a bottom slideover spans the width of the screen and ignores `max-width`, like the new `top` position does. For a panel at the bottom that keeps its width, use a modal instead:
+
+```vue
+<Modal slideover position="bottom" max-width="md"> <!-- [!code --] -->
+<Modal position="bottom" max-width="md"> <!-- [!code ++] -->
+```
+
+For a sheet on phones, with rounded corners, a grab handle, and swipe to close, use the new [`sheetBelow`](/configuration#sheet-below) option on a modal or slideover.
+
 ## CSS Classes
 
 **Likelihood Of Impact: Medium**
@@ -315,7 +332,7 @@ The `useModalStack` function returns the `stack` of open modals, `visitModal`, `
 
 **Likelihood Of Impact: Low**
 
-The `modalPropNames`, `dialogUtils`, and `getDialogLocation` exports are gone, along with the `CleanupFunction`, `FocusTrapOptions`, and `EscapeKeyOptions` types. The dialog utilities live in the `@inertiaui/vanilla` package.
+The `modalPropNames`, `dialogUtils`, and `getDialogLocation` exports are gone, along with the `CleanupFunction`, `FocusTrapOptions`, and `EscapeKeyOptions` types. The dialog utilities live in the `@inertiaui/vanilla` package, which is no longer installed with this package. Install it yourself if you use them.
 
 The `ModalInstance` export is now only a type, so it no longer works as a value, such as in an `instanceof` check. The types of the package are the ones of `@inertiaui/modal-vue` 4, so types that described the 3.x runtime may have another name or be gone.
 
@@ -369,3 +386,30 @@ The `close` event of `Modal`, `ModalLink`, and `ModalBtn` and the `onClose` opti
 **Likelihood Of Impact: Low**
 
 The `InertiaUI\Modal\Testing\DuskModalMacros` class is gone. Remove your `Browser::mixin` call for it. To test that a route responds with a modal, you may use the new `assertModal` assertion, as described in [Testing](/testing).
+
+## Headless Mode
+
+**Likelihood Of Impact: Low**
+
+A custom UI built on `HeadlessModal` keeps working with these changes:
+
+- The `modal-event` event is gone. Listen for each event by its name, as described in [Event Bus](/event-bus).
+- The `close` slot prop runs the before-close callbacks and returns a promise that resolves to whether the modal closed.
+- The slot has a new `afterEnter` function next to `afterLeave`. Call it once your enter transition has finished, so the `after-enter` event fires, as described in [Headless Mode](/headless-mode).
+
+## The `getMaxWidth` Function
+
+**Likelihood Of Impact: Low**
+
+The `getMaxWidth` function returns the width of `lg` for a missing or unknown token, where it returned the width of `2xl`. Pass the fallback as the second argument to keep the old result:
+
+```js
+getMaxWidth(width) // [!code --]
+getMaxWidth(width, '2xl') // [!code ++]
+```
+
+## Known Limits
+
+**Likelihood Of Impact: Low**
+
+A few things of the original package work differently with Vuetify, such as the `confirm` prop of `ModalLink`. The package also adds about 33 kB (gzipped) to your bundle compared to 3.x, because `@inertiaui/modal-vue` ships its own dialog in the same file. See [Known Limits](/introduction#known-limits) for the list.
