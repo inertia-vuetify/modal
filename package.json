@@ -1,6 +1,6 @@
 {
   "name": "@inertia-vuetify/modal",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Vuetify modals and slideovers for Inertia.js, compatible with the inertiaui/modal Laravel package",
   "type": "module",
   "repository": {
