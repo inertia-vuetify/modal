@@ -223,6 +223,7 @@ const { reason, result } = await modal.closed
 | `blocking`               | Boolean             | `true`                      | `false` leaves the page beneath usable                                |
 | `initial-focus`          | String/Element      | -                           | What to focus once the modal opens                                    |
 | `final-focus`            | String/Element      | -                           | What to focus once the modal closes, instead of the opener            |
+| `reload-on-close`        | Boolean/String/Object | `false`                   | Reload what is beneath once the user closes the modal; `'all'` reloads every open modal |
 | `portal`                 | String/Element      | `'body'`                    | The element the dialog is attached to                                 |
 | `role`                   | String              | `'dialog'`                  | `dialog` or `alertdialog`                                             |
 | `part-classes`           | Object              | `{}`                        | Classes to add per part, e.g. `{ body: 'pa-8' }`                      |
@@ -298,7 +299,7 @@ Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `n
 - `confirm(options)`, `alert(options)` - Vuetify confirm and alert dialogs
 - `putConfig(key, value)`, `getConfig(key)`, `resetConfig()` - Default configuration
 - `prefetch(url, options)`, `flushPrefetchedModals(tags)` - Prefetch cache
-- `useModalStack()` - The open modals and `closeAll()`
+- `useModalStack()` - The open modals, `reloadAll()` and `closeAll()`
 - `getMaxWidth(token)` - The width of a `max-width` value
 
 The package also exports `HeadlessModal`, `ModalRoot`, `withModal`, `Deferred`, `WhenVisible`, `InfiniteScroll` and the types of `@inertiaui/modal-vue`.

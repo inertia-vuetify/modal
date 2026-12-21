@@ -16,7 +16,7 @@ The package includes:
 - [Confirm and alert dialogs](/confirm-dialogs) in the look of your modals
 - [`ModalBtn`](/basic-usage#modalbtn-component), a Vuetify button that opens a modal and shows a loading state
 - [Local modals](/local-modals) with props from the code that opens them
-- [Reloading](/reload-props), [polling](/reload-props#polling), [deferred](/deferred-props), [load-when-visible](/load-when-visible), and [infinite scroll](/infinite-scroll) props in modals
+- [Reloading](/reload-props) a modal, the [whole stack](/reload-props#reloading-the-stack), or the page once a modal [closes](/configuration#reload-on-close), and [polling](/reload-props#polling), [deferred](/deferred-props), [load-when-visible](/load-when-visible), and [infinite scroll](/infinite-scroll) props in modals
 - [Prefetching](/prefetching#prefetching) and [instant modals](/prefetching#instant-modals) for faster modal loading
 - [Fullscreen modals](/configuration#fullscreen), a [non-blocking mode](/configuration#blocking), and [swipe to close](/configuration#swipe-to-close) on touch screens
 - Styling through [Vuetify defaults](/styling#vuetify-defaults), `v-dialog` and `v-card` props, and part classes

@@ -227,6 +227,52 @@ A slideover at the `left` or `right` takes the full height of the screen. The si
 </template>
 ```
 
+### `reload-on-close`
+
+The `reload-on-close` prop reloads the page beneath the modal once the user closes the modal, so the page shows what the user changed in it. A modal on top of another modal reloads that modal instead, with its [`reload`](/reload-props) method. It's `false` by default:
+
+```vue
+<template>
+    <ModalLink href="/invoices/1/edit" reload-on-close>
+        Edit Invoice
+    </ModalLink>
+</template>
+```
+
+To reload some props only, you may pass an object with `only` or `except`, like a [partial reload](https://inertiajs.com/docs/v3/data-props/partial-reloads):
+
+```vue
+<template>
+    <ModalLink href="/invoices/1/edit" :reload-on-close="{ only: ['invoices', 'total'] }">
+        Edit Invoice
+    </ModalLink>
+</template>
+```
+
+The prop reloads for the [close reasons](/close-modal#close-reasons) of the user and your own code: `escape`, `outside`, `close-button`, `swipe`, `back`, and `programmatic`. A modal that closes for the `navigation`, `server`, `replace`, or `error` reason doesn't reload what's beneath it, as the page beneath either changes or already got fresh props from the server. Modals that close together, such as a modal and the modals stacked on it, reload what stays beneath them once.
+
+To reload every open modal that has a URL and the page beneath them, pass `all`:
+
+```vue
+<template>
+    <ModalLink href="/appointments/1/edit" reload-on-close="all">
+        Edit Appointment
+    </ModalLink>
+</template>
+```
+
+To reload some props of the whole stack, or to [close modals whose record is gone](/reload-props#closing-unavailable-modals), use an object with `all: true`:
+
+```js
+visitModal('/appointments/1/edit', {
+    config: {
+        reloadOnClose: { all: true, only: ['appointments'], closeOnError: [404] },
+    },
+})
+```
+
+The dialogs of the [`confirm` and `alert`](/confirm-dialogs) functions never reload what's beneath them, also when the [default configuration](#default-configuration) turns the option on for every modal.
+
 ### `role`
 
 The `role` prop sets the role of the dialog, which tells screen readers what kind of dialog it is. The default is `dialog`. For an urgent message that needs a response, such as a confirmation before deleting something, you may set it to `alertdialog`:
@@ -369,6 +415,7 @@ putConfig({
     confirm: (message) => confirm(message), // the confirm function of the package
     stack: 'cascade',
     role: 'dialog',
+    reloadOnClose: false,
     closeLabel: 'Close',
     confirmText: 'Confirm',
     cancelText: 'Cancel',
@@ -404,7 +451,7 @@ putConfig({
 })
 ```
 
-The `type` option opens every modal as a slideover once you set it to `slideover`. The `stack` option sets the [stack style](#stack) of every modal, and the `role` option sets the [role](#role) of every dialog. The `confirmText`, `cancelText`, and `okText` options hold the default texts of the buttons of the `confirm` and `alert` functions, as described in [Button Texts](/confirm-dialogs#button-texts).
+The `type` option opens every modal as a slideover once you set it to `slideover`. The `stack` option sets the [stack style](#stack) of every modal, and the `role` option sets the [role](#role) of every dialog. The `reloadOnClose` option makes every modal [reload what's beneath it](#reload-on-close) once the user closes it. The `confirmText`, `cancelText`, and `okText` options hold the default texts of the buttons of the `confirm` and `alert` functions, as described in [Button Texts](/confirm-dialogs#button-texts).
 
 The other options have their own sections: `closeLabel` in [Close Button Label](#close-button-label), `loading` in [Loading Panel](#loading-panel), and `confirm` in [Confirming Unsaved Changes](#confirming-unsaved-changes). The `navigate` option is covered in [Base Route / URL](/base-route-url#configure-globally), and the `skeleton` option in [Skeleton](/base-route-url#skeleton).
 
@@ -589,9 +636,22 @@ The `ModalConfig` class has a method for each of the [available props](#availabl
 | `role` | `ModalRole::Dialog` or `ModalRole::AlertDialog` |
 | `scroll` | `ModalScroll::Outside` or `ModalScroll::Inside` |
 | `stack` | The name of a [stack style](#stack) |
+| `reloadOnClose` | A boolean, or the props to reload as the `only` or `except` argument, such as `reloadOnClose(only: ['invoices'])` |
 | `partClass` | A part and its classes, as a string or a list, or `null` |
 | `partClasses` | An array of classes by part |
 
 The `maxWidth`, `fullscreenBelow`, and `sheetBelow` methods throw an `InvalidArgumentException` for any other value. The `top`, `center`, `bottom`, `left`, and `right` methods are shortcuts for `position`. A slideover takes every position except `center`.
+
+To [reload the whole stack](#reload-on-close) or close modals on an error status, pass the options to the constructor:
+
+```php
+use InertiaUI\Modal\ModalConfig;
+
+$config = new ModalConfig(reloadOnClose: [
+    'all' => true,
+    'only' => ['appointments'],
+    'closeOnError' => [404],
+]);
+```
 
 The `ModalVisit` and `ModalConfig` classes also have a `new` method, which works like `make`.

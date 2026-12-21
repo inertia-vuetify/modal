@@ -12,7 +12,7 @@ A modal may open other modals. Place a `ModalLink` or `ModalBtn` component insid
 </template>
 ```
 
-Only the top modal handles the `Esc` key and outside clicks, and only the top modal has a scrim. The modals beneath it are hidden from assistive technology with `aria-hidden`. Closing a modal also closes the modals stacked on top of it, starting with the top one.
+Only the top modal handles the `Esc` key and outside clicks, and only the top modal has a scrim. The modals beneath it are hidden from assistive technology with `aria-hidden`. Closing a modal also closes the modals stacked on top of it, starting with the top one. Only a modal that closes because its [record is gone](/reload-props#closing-unavailable-modals) leaves the modals on top of it open.
 
 The modals beneath the top one cascade: they shrink and move up, so their top edge shows above a modal of the same size in front. To dim, hide, or blur them instead, see the [`stack`](/configuration#stack) option.
 

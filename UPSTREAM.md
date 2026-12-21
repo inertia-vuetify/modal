@@ -12,11 +12,11 @@ renderer in `src/`.
 
 - Repository: https://github.com/inertiaui/modal.git
 - Branch: 4.x
-- Dependency range: `@inertiaui/modal-vue ^4.1.0`
-- Reviewed commit: `c47bcf0af57185fe0ed3feeb39ac72de90d84df8`
-- Reviewed commit title: `4.1.0`
-- Reviewed at: `2026-12-10`
-- Matches release: `inertiaui/modal` and `@inertiaui/modal-vue` 4.1.0
+- Dependency range: `@inertiaui/modal-vue ^4.3.0`
+- Reviewed commit: `039d6ddffaa9fab1e6d5b5c52cec41848dda0901`
+- Reviewed commit title: `4.3.0`
+- Reviewed at: `2026-12-22`
+- Matches release: `inertiaui/modal` and `@inertiaui/modal-vue` 4.3.0
 
 ## Divergences
 
@@ -34,7 +34,8 @@ Everything here is presentation. `src/` replaces upstream's styled `Modal`,
 - Stack styles are inline styles by depth, without upstream's panel measuring
   (`stackLayout.ts`): a small modal behind a larger one does not peek out.
 - `swipeToClose` closes after a 64 px swipe toward the panel's edge; the panel
-  does not follow the finger.
+  does not follow the finger. It ignores the same touches as upstream, plus
+  Vuetify's sliders, color picker canvas, clock, and windows.
 - A modal the engine inserts beneath open ones (its base URL is a modal) stays
   hidden until nothing shown is open above it; upstream shows it at once.
 - `partClasses` are added to the Vuetify parts; there is no class replacement
@@ -46,6 +47,9 @@ Everything here is presentation. `src/` replaces upstream's styled `Modal`,
   entry has neither, so `config.ts` sets them as the `alertDialog` and
   `loading` config defaults, and its `putConfig`/`resetConfig` wrappers keep
   them after an object-form `putConfig` or a reset.
+- The dialog of `confirm()`/`alert()` ignores a global `reloadOnClose`. Upstream's
+  dialog does not override it, so answering one there reloads what is beneath
+  (seen in 4.3.0, not reported yet).
 - Local additions: `dialogProps` and `cardProps` on `Modal`, `ModalBtn`,
   `InertiaModal` Vuetify defaults, the `getMaxWidth` export.
 
@@ -58,33 +62,37 @@ Not supported:
 
 ## Last Review
 
-- Adopted from 4.1.0: the headless entry (no styled dialog or
-  `tailwind-merge` in consumer bundles), the `alertDialog` config in place of
-  our own `confirm()`/`alert()`, and `ModalLink` passing every slot to `as`.
-- Fixed upstream, local notes removed: modal requests with Inertia's progress
-  bar off (#317), `ModalLink`'s `confirm` prop (#318), kept modals reopened
-  with other options (#320).
-- Skipped: the React package, Tailwind markup, upstream's docs site and CI.
+- Range: 4.1.0 to 4.3.0.
+- Adopted from 4.2.0 and 4.3.0, all in the engine: `reloadOnClose`,
+  `useModalStack().reloadAll()`, `closeOnError`, the poll `background` option,
+  and the `location` event of modal requests. Documented in `docs/`.
+- `closeOnError` closes a modal beneath open ones, which the renderer did not
+  expect: the focus stays in the modal above, and the closed one hands on where
+  it goes afterwards, like upstream's `focusAfterLeave`.
+- Documented from Inertia 3.12: the `failed` slot props of `InfiniteScroll`. The
+  peer range stays at 3.11, like upstream's Vue package.
+- Local note removed: `setLayoutProps` with `withModal` (#305) only failed with
+  the React adapter; upstream tests it with Vue's `ModalRoot`.
+- Skipped: the React package, the Rust and Go backends, upstream's docs site and
+  CI. No presentation file changed in this range.
 
 ## Verification
 
 - [x] Commands in the skill's `references/upgrade-checklist.md`, including the
   SSR e2e check through lerd's `ssr` worker
-- [x] Visual pass of `example/` and `demo-app/`, light and dark, desktop and
-  phone
+- [ ] Visual pass of `example/` and `demo-app/`, light and dark, desktop and
+  phone: last done for 4.1.0
 
 ## Residual Risk
 
-- The example app's gzipped JS is 178.5 kB, against 165.7 kB with 3.x and
-  199.1 kB with the main entry of 4.0.4.
+- The example app's gzipped JS is 180.9 kB, against 178.5 kB with 4.1.0 and
+  165.7 kB with 3.x.
 - Importing anything from the main entry `@inertiaui/modal-vue` brings the
   styled components back into the bundle; both entries share one stack.
 - A `keepMounted` modal keeps the kind of transition of its first opening:
   reopened as a slideover after a centered modal, it gets the slideover
   layout but does not slide in from its edge (changing the kind would remount
   the kept content).
-- `setLayoutProps` does not reach layouts with `withModal`
-  (inertiaui/modal#305, open).
 - Instant modals: upstream swaps the loading component for the page, which
   remounts our dialog. The second dialog skips its entrance and pins the
   scrim, but Vuetify re-applies its scroll lock one task later, so the page

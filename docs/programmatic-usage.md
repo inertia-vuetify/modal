@@ -88,9 +88,28 @@ Its `closed` property is a promise that resolves once the modal closes, with the
 
 A modal route may return `Inertia::render` instead of `Inertia::modal`. Its page still opens as a modal, without a [base route](/base-route-url) for direct visits. A modal request that the server redirects to another page, such as the login page after the session expired, renders that page as a regular page instead, and the promise that `visitModal` returns rejects. Error responses go through Inertia's own error handling, like a regular visit.
 
+### Asset Version Changes
+
+Once your [assets changed](https://inertiajs.com/docs/v3/advanced/asset-versioning), such as after a deploy, Inertia answers a modal request with a full page visit to the modal URL, like it does for a regular visit. The modal then opens over the page it was opened from, not over its [base route](/base-route-url). The promise that `visitModal` returns resolves to a closed modal with the `navigation` reason.
+
+Before it leaves the page, the package fires Inertia's [`location` event](https://inertiajs.com/docs/v3/advanced/events#location), like the router does. To show a "new version available" message instead, cancel the event:
+
+```js
+import { router } from '@inertiajs/vue3'
+
+router.on('location', (event) => {
+    if (event.detail.versionChange) {
+        event.preventDefault()
+        showBanner('A new version is available.')
+    }
+})
+```
+
+The page then keeps its old assets, and the modal doesn't open. The next `GET` request fires the event again, until the page reloads, such as with `window.location.reload()`.
+
 ## The Modal Stack
 
-The `useModalStack` function gives any component access to the open modals. It returns the modals from bottom to top as `stack`, together with the `visitModal`, `prefetch`, `flushPrefetchedModals`, and `closeAll` functions:
+The `useModalStack` function gives any component access to the open modals. It returns the modals from bottom to top as `stack`, together with the `visitModal`, `prefetch`, `flushPrefetchedModals`, `reloadAll`, and `closeAll` functions:
 
 ```js
 import { useModalStack } from '@inertia-vuetify/modal'
@@ -101,6 +120,8 @@ const { stack, closeAll } = useModalStack()
 The `stack` holds modal instances, like the one `visitModal` resolves to. It is a computed ref, so read `stack.value` in your script.
 
 The function also returns `baseUrl`, the URL of the page beneath the modals, which differs from the address bar while a modal opened with [`navigate`](/base-route-url#open-a-modal-with-its-url) shows its own URL there. It is a computed ref as well, and `null` while the stack is empty, and for a modal visited directly without a [base URL](/base-route-url).
+
+The `reloadAll` function reloads the page beneath and every open modal, as described in [Reloading the Stack](/reload-props#reloading-the-stack).
 
 The `closeAll` function closes every modal, top first, and runs their [before-close callbacks](/close-modal#before-close). To skip the callbacks and the leave transitions, pass `true`:
 
