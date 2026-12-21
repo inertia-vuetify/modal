@@ -6,7 +6,7 @@ import { VCarousel, VCarouselItem } from 'vuetify/components/VCarousel'
 import { VColorPicker } from 'vuetify/components/VColorPicker'
 import { VSlider } from 'vuetify/components/VSlider'
 import { Modal, ModalLink, ModalTitle, putConfig, useModal, visitModal, type ModalRef } from '../../src'
-import { content, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, reset, stack } from './helpers'
+import { closeAll, content, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, reset, stack } from './helpers'
 
 afterEach(reset)
 
@@ -664,6 +664,28 @@ describe('options', () => {
         await pressEscape()
         await expectClosed()
         expect(document.activeElement).toBe(opener)
+    })
+
+    it('focuses the element with autofocus, unless a component focused another one', async () => {
+        const focusing = ref(false)
+        mountModal({
+            content: () => [
+                // Like the autofocus of a v-text-field, which waits until the field is visible.
+                h('input', { class: 'first', onVnodeMounted: ({ el }) => focusing.value && setTimeout(() => el!.focus(), 100) }),
+                h('input', { class: 'second', autofocus: true }),
+            ],
+        })
+        // Browsers apply autofocus themselves while nothing on the page has the focus.
+        document.body.appendChild(document.createElement('button')).focus()
+
+        await open()
+        expect(document.activeElement).toBe(overlay().querySelector('.second'))
+        closeAll()
+        await expectClosed()
+
+        focusing.value = true
+        await open()
+        expect(document.activeElement).toBe(overlay().querySelector('.first'))
     })
 
     it('focuses the initial and final focus elements', async () => {

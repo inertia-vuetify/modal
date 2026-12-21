@@ -133,7 +133,7 @@ A modal may then pass `false` to stay a dialog at every width.
 
 ### `initial-focus`
 
-Once a modal opens, Vuetify moves focus into the dialog. The `initial-focus` prop sets the element to focus instead, as a CSS selector of an element in the modal, or an element in it:
+Once a modal opens, the first element in it with the `autofocus` attribute gets focus, or else the dialog itself. The `initial-focus` prop sets the element to focus instead, as a CSS selector of an element in the modal, or an element in it:
 
 ```vue
 <template>
@@ -143,7 +143,7 @@ Once a modal opens, Vuetify moves focus into the dialog. The `initial-focus` pro
 </template>
 ```
 
-The content of a modal renders once the modal opens, so a selector is the way to point to an element in it. The element gets focus once the enter animation has finished. A selector that matches nothing leaves focus where Vuetify put it.
+The content of a modal renders once the modal opens, so a selector is the way to point to an element in it. The element gets focus once the enter animation has finished. A selector that matches nothing leaves focus to the `autofocus` element or the dialog, as usual.
 
 ### `max-width`
 

@@ -321,7 +321,9 @@ function onAfterEnter() {
 
     // The user may move the focus while a modal that does not block the page enters.
     if (blocking || onOpener || ownsFocus()) {
-        const target = focusTarget(initialFocus, content)
+        // Browsers ignore autofocus on content that comes in later. A component may have focused a control already.
+        const focused = ownsFocus() && document.activeElement !== content
+        const target = focusTarget(initialFocus, content) ?? (focused ? null : content?.querySelector<HTMLElement>('[autofocus]'))
 
         target?.focus()
 
