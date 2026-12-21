@@ -269,24 +269,45 @@ async function dismiss(reason: ClosePreventedEvent['reason']) {
     }
 }
 
+// A touch on these moves the control or selects text: what the original package ignores, and Vuetify's own drag controls.
+const noSwipe =
+    'input, textarea, select, video, audio, [role="slider"], [draggable="true"], [data-inertiaui-no-swipe], ' +
+    '.v-slider, .v-color-picker-canvas, .v-time-picker-clock'
+
+// Whether the current touch may swipe the panel. A component that swipes itself, such as a carousel, stops
+// the start of the touch but not its end, so every touch counts as one of those until its start arrives.
+let swiping = false
+
+function onTouchStart({ originalEvent }: { originalEvent: TouchEvent }) {
+    const target = originalEvent.target as HTMLElement
+    const selection = window.getSelection()
+    const selecting = !!selection && !selection.isCollapsed && !!dialog.value?.contentEl?.contains(selection.anchorNode)
+
+    swiping = !selecting && !target.isContentEditable && !target.closest(noSwipe)
+}
+
 // Vuetify's touch directive keeps the handlers it gets when it mounts, so each one checks the current state.
-const swipe = Object.fromEntries(
-    Object.entries({ left: 'left', right: 'right', up: 'top', down: 'bottom' }).map(([direction, toward]) => [
-        direction,
-        ({ offsetX, offsetY }: { offsetX: number; offsetY: number }) => {
-            // Vuetify reports a swipe after 16px, which is too eager to close a panel.
-            if (
-                config.value.swipeToClose &&
-                edge.value === toward &&
-                entered.value &&
-                context.onTopOfStack.value &&
-                Math.hypot(offsetX, offsetY) >= 64
-            ) {
-                dismiss('swipe')
-            }
-        },
-    ]),
-)
+const swipe = {
+    start: onTouchStart,
+    ...Object.fromEntries(
+        Object.entries({ left: 'left', right: 'right', up: 'top', down: 'bottom' }).map(([direction, toward]) => [
+            direction,
+            ({ offsetX, offsetY }: { offsetX: number; offsetY: number }) => {
+                // Vuetify reports a swipe after 16px, which is too eager to close a panel.
+                if (
+                    swiping &&
+                    config.value.swipeToClose &&
+                    edge.value === toward &&
+                    entered.value &&
+                    context.onTopOfStack.value &&
+                    Math.hypot(offsetX, offsetY) >= 64
+                ) {
+                    dismiss('swipe')
+                }
+            },
+        ]),
+    ),
+}
 
 function focusTarget(target: string | HTMLElement | null, root: ParentNode | null | undefined) {
     return typeof target === 'string' ? root?.querySelector<HTMLElement>(target) : target
@@ -398,6 +419,7 @@ if (takesOver) {
     >
         <VCard
             v-touch="swipe"
+            @touchstart.capture.passive="swiping = false"
             :class="[`im-${type}-wrapper`, `im-${type}-content`, config.partClasses.panel]"
             :rounded="sheet ? '0 t-xl' : edge ? 0 : undefined"
             :data-stack="config.stack"

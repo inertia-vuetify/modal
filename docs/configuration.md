@@ -325,7 +325,17 @@ On touch screens, the user may swipe a slideover toward its edge, or a [bottom s
 
 A swipe closes the modal with the `swipe` [close reason](/close-modal#close-reasons), so [`close-explicitly`](#close-explicitly) and a [before-close callback](/close-modal#before-close) may keep it open. The dialog then bounces, and the modal emits [`close-prevented`](/close-modal#prevented-closes). The `close-on-escape` and `close-on-click-outside` props don't apply to a swipe.
 
-A centered modal doesn't swipe, unless it shows as a sheet.
+A centered modal doesn't swipe, unless it shows as a sheet. A touch that starts on a form field, a text editor, a slider, a color picker, a media player, or a draggable element never closes the modal, and neither does a swipe in a Vuetify carousel or window. To keep swipes on an element of your own from closing the modal, such as on a map or a signature pad, give it the `data-inertiaui-no-swipe` attribute:
+
+```vue
+<template>
+    <Modal slideover>
+        <div data-inertiaui-no-swipe>
+            <!-- ... -->
+        </div>
+    </Modal>
+</template>
+```
 
 ## Visit Options
 

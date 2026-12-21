@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
 import { VCard } from 'vuetify/components/VCard'
+import { VCarousel, VCarouselItem } from 'vuetify/components/VCarousel'
+import { VColorPicker } from 'vuetify/components/VColorPicker'
+import { VSlider } from 'vuetify/components/VSlider'
 import { Modal, ModalLink, ModalTitle, putConfig, useModal, visitModal, type ModalRef } from '../../src'
 import { content, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, reset, stack } from './helpers'
 
@@ -17,12 +20,12 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 500))
 
 const isFullscreen = () => overlay().classList.contains('v-dialog--fullscreen')
 
-function swipe(distance: number) {
-    const target = card()
+function swipe(distance: number, target: Element = card(), from = 500) {
     const touch = (clientY: number) => new Touch({ identifier: 1, target, clientX: 200, clientY })
+    const [start, end] = [touch(from), touch(from + distance)]
 
-    target.dispatchEvent(new TouchEvent('touchstart', { changedTouches: [touch(500)], bubbles: true }))
-    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(500 + distance)], bubbles: true }))
+    target.dispatchEvent(new TouchEvent('touchstart', { touches: [start], changedTouches: [start], bubbles: true }))
+    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [end], bubbles: true }))
 }
 
 async function openTwo(stackStyle?: string) {
@@ -472,6 +475,41 @@ describe('sheet', () => {
         await swipe(120)
         await expectClosed()
         expect(document.activeElement).toBe(outside)
+    })
+
+    it.each([
+        ['a drag on a slider', () => h(VSlider, { class: 'target', direction: 'vertical' }), '.v-slider__container', 120],
+        ['a drag on a color picker', () => h(VColorPicker), '.v-color-picker-canvas canvas', 120],
+        ['a tap in a carousel', () => h(VCarousel, () => h(VCarouselItem, () => h('p', { class: 'slide' }, 'Slide'))), '.slide', 0],
+        ['a drag in a text field', () => h('textarea'), 'textarea', 120],
+        ['a drag in a rich text editor', () => h('div', { contenteditable: 'true' }, [h('p', 'Text')]), '[contenteditable] p', 120],
+        ['a drag on an element that opts out', () => h('div', { 'data-inertiaui-no-swipe': '' }, [h('p', 'Map')]), 'p', 120],
+    ])('stays open on %s', async (_name, control, selector, distance) => {
+        await browser.viewport(400, 800)
+        mountModal({ sheetBelow: 'sm', content: control })
+        await open()
+
+        // An ordinary touch before it, further up: a carousel hides the start of its own touches.
+        swipe(0, card(), 100)
+        swipe(distance, overlay().querySelector(selector)!)
+        await expectStaysOpen()
+
+        swipe(120)
+        await expectClosed()
+    })
+
+    it('stays open on a drag that adjusts a text selection', async () => {
+        await browser.viewport(400, 800)
+        mountModal({ sheetBelow: 'sm' })
+        await open()
+
+        window.getSelection()!.selectAllChildren(overlay().querySelector('.im-modal-body')!)
+        swipe(120)
+        await expectStaysOpen()
+
+        window.getSelection()!.removeAllRanges()
+        swipe(120)
+        await expectClosed()
     })
 
     it('ignores swipes when swipe to close is off', async () => {
