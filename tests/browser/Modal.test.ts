@@ -615,8 +615,11 @@ describe('options', () => {
         expect(document.activeElement).toBe(opener)
     })
 
-    it('leaves the focus on the page when the user moved it there before a modal that does not block it was in', async () => {
-        mountModal({ blocking: false })
+    it.each([
+        ['', {}],
+        [', with an initial focus', { initialFocus: '.first' }],
+    ])('leaves the focus on the page when the user moved it there before a modal that does not block it was in%s', async (_name, props) => {
+        mountModal({ blocking: false, content: () => h('button', { class: 'first' }), ...props })
         document.body.appendChild(document.createElement('button')).focus()
         const field = document.body.appendChild(document.createElement('input'))
         await visitModal('#test')
