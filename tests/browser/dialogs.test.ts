@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent } from 'vue'
 import { alert, confirm, putConfig, resetConfig, useModal } from '../../src'
-import { entered, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, reset, stack } from './helpers'
+import { entered, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, requests, reset, stack } from './helpers'
 
 afterEach(reset)
 
@@ -62,6 +62,24 @@ describe('confirm', () => {
 
         expect(el.querySelector('.im-alert-dialog-action')!.textContent).toBe('Yes')
         expect(el.querySelector('.im-alert-dialog-cancel')!.textContent).toBe('No')
+    })
+})
+
+describe('a reload on close for every modal', () => {
+    it.each([
+        ['cancelling a confirm', () => confirm('Sure?'), '.im-alert-dialog-cancel'],
+        ['confirming', () => confirm('Sure?'), '.im-alert-dialog-action'],
+        ['dismissing an alert', () => alert('Saved'), '.im-alert-dialog-action'],
+    ])('does not run after %s', async (_name, ask, button) => {
+        putConfig('reloadOnClose', true)
+        mountModals()
+        const answer = ask()
+        await dialog()
+
+        await click(button)
+        await answer
+        await expectClosed()
+        expect(requests).toHaveLength(0)
     })
 })
 

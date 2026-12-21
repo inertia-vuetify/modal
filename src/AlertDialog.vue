@@ -20,6 +20,7 @@ defineProps<{ title: string; description?: string; actionText: string; cancelTex
         :close-explicitly="false"
         close-on-escape
         close-on-click-outside
+        :reload-on-close="false"
         :initial-focus="cancelText === undefined ? '.im-alert-dialog-action' : '.im-alert-dialog-cancel'"
         :title
         :description
