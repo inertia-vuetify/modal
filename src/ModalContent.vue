@@ -324,17 +324,32 @@ watch(
             return
         }
 
+        const above = stack.value.slice(context.index.value + 1).filter((other) => other.isOpen)
+
         if (!shown) {
             // The dialog never opened, so there is no leave transition that tells the engine.
             context.afterLeave()
+        }
+
+        const returnTo = focusTarget(config.value.finalFocus, document) ?? openers.get(modal)
+
+        // A reload error can close this modal alone. The focus stays in the open ones above, and those opened
+        // from this modal return it to where this one would, as their opener leaves the page.
+        if (above.length) {
+            above
+                .filter((other) => dialog.value?.contentEl?.contains(openers.get(other) ?? null))
+                .forEach((other) => openers.set(other, returnTo ?? null))
+            openers.delete(modal)
+
+            return
         }
 
         // When the modals beneath close along, the lowest one returns the focus. A modal that does not
         // block the page leaves the focus where the user moved it.
         const elsewhere = !config.value.blocking && document.activeElement !== document.body && !ownsFocus()
 
-        if (!elsewhere && stack.value.slice(0, context.index.value).every((other) => other.isOpen)) {
-            ;(focusTarget(config.value.finalFocus, document) ?? openers.get(modal))?.focus({ preventScroll: true })
+        if (!elsewhere && stack.value.slice(0, context.index.value).every((other) => other.isOpen || !openers.has(other))) {
+            returnTo?.focus({ preventScroll: true })
         }
     },
     { flush: 'post' },

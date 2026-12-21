@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, h } from 'vue'
-import { Modal, visitModal } from '../../src'
-import { closeAll, content, entered, expectClosed, mountModals, open, overlay, requests, reset, route, stack } from './helpers'
+import { defineComponent, h, nextTick } from 'vue'
+import { Modal, useModalStack, visitModal } from '../../src'
+import { closeAll, content, entered, expectClosed, mountModals, open, overlay, requests, reset, route, routes, stack } from './helpers'
 
 afterEach(reset)
 
@@ -83,6 +83,55 @@ describe('reload on close', () => {
         await expectClosed()
         await vi.waitFor(() => expect(requests).toHaveLength(2))
         expect(requests[1].url).toBe(location.pathname + location.search)
+    })
+})
+
+/** Opens a modal from a button, and another one from a button in the first. */
+async function openNested(props = {}) {
+    route('/users/1/edit', defineComponent({ render: () => h(Modal, props, () => h('button', { class: 'inside' }, 'Open')) }))
+    route('/roles/create', defineComponent({ render: () => h(Modal, null, () => h('input', { class: 'field' })) }))
+    mountModals()
+    const opener = document.querySelector<HTMLElement>('#opener')!
+    opener.focus()
+    const parent = await open('/users/1/edit')
+    overlay(parent.id).querySelector<HTMLElement>('.inside')!.focus()
+    const child = await open('/roles/create')
+
+    return { opener, parent, child }
+}
+
+describe('a modal that closes beneath an open one', () => {
+    it('leaves the focus in the modal above, which returns it to the first opener', async () => {
+        const { opener, parent, child } = await openNested()
+        const field = overlay(child.id).querySelector<HTMLElement>('.field')!
+        field.focus()
+        const onFocusOut = vi.fn()
+        field.addEventListener('focusout', onFocusOut)
+
+        // The record of the parent is gone, so the server answers its reload with a 404.
+        delete routes['/users/1/edit']
+        useModalStack().reloadAll({ closeOnError: [404] })
+
+        expect((await parent.closed).reason).toBe('error')
+        await vi.waitFor(() => expect(stack.value).toEqual([child]))
+        expect(onFocusOut).not.toHaveBeenCalled()
+
+        await userEvent.keyboard('{Escape}')
+        await expectClosed()
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it('returns the focus to its final focus element when the modal above closes before it has left', async () => {
+        const final = document.body.appendChild(Object.assign(document.createElement('button'), { id: 'final' }))
+        const { parent, child } = await openNested({ finalFocus: '#final' })
+
+        await parent.closeSelf('error', { force: true })
+        await nextTick()
+        expect(stack.value).toEqual([parent, child])
+        child.close()
+
+        await expectClosed()
+        expect(document.activeElement).toBe(final)
     })
 })
 
