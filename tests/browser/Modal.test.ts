@@ -20,9 +20,10 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 500))
 
 const isFullscreen = () => overlay().classList.contains('v-dialog--fullscreen')
 
-function swipe(distance: number, target: Element = card(), from = 500) {
-    const touch = (clientY: number) => new Touch({ identifier: 1, target, clientX: 200, clientY })
-    const [start, end] = [touch(from), touch(from + distance)]
+function swipe(distance: number, target: Element = card(), from = 500, axis: 'x' | 'y' = 'y') {
+    const touch = (moved: number) =>
+        new Touch({ identifier: 1, target, clientX: 200 + (axis === 'x' ? moved : 0), clientY: from + (axis === 'y' ? moved : 0) })
+    const [start, end] = [touch(0), touch(distance)]
 
     target.dispatchEvent(new TouchEvent('touchstart', { touches: [start], changedTouches: [start], bubbles: true }))
     target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [end], bubbles: true }))
@@ -367,6 +368,38 @@ describe('layout', () => {
         expect(rect(content())).toMatchObject(box)
         expect(style(card()).borderRadius).toBe('0px')
         expect(content().classList).toContain('im-slideover-dialog')
+        expect([...content().classList].filter((name) => /^im-slideover-(left|right|top|bottom)$/.test(name))).toEqual(
+            position === 'right' ? [] : [`im-slideover-${position}`],
+        )
+    })
+
+    it.each([
+        ['right', 'x', 120],
+        ['left', 'x', -120],
+        ['top', 'y', -120],
+        ['bottom', 'y', 120],
+    ] as const)('closes a %s slideover on a swipe toward its edge only', async (position, axis, distance) => {
+        mountModal({ slideover: true, position })
+        await open()
+
+        swipe(-distance, card(), 500, axis)
+        // Such as scrolling the content of a panel on the side.
+        swipe(120, card(), 500, axis === 'x' ? 'y' : 'x')
+        swipe(-120, card(), 500, axis === 'x' ? 'y' : 'x')
+        await expectStaysOpen()
+
+        swipe(distance, card(), 500, axis)
+        await expectClosed()
+    })
+
+    it('stays open on a swipe that closeExplicitly refuses, and reports it', async () => {
+        const onClosePrevented = vi.fn()
+        mountModal({ slideover: true, closeExplicitly: true, onClosePrevented })
+        await open()
+
+        swipe(120, card(), 500, 'x')
+        await expectStaysOpen()
+        expect(onClosePrevented).toHaveBeenCalledWith({ reason: 'swipe', preventedBy: 'closeExplicitly' })
     })
 
     it('keeps left slideovers on the left in right-to-left apps', async () => {
@@ -552,6 +585,32 @@ describe('stacked modals', () => {
         await settled()
         expect(style(content(a.id)).scale).toBe('none')
         expect(card(a.id).hasAttribute('data-stack-depth')).toBe(false)
+    })
+
+    it.each([
+        ['left slideover', { slideover: true, position: 'left' }, 'calc(2.5% + 16px) 0%'],
+        ['right slideover', { slideover: true }, 'calc(-2.5% - 16px) 0%'],
+        ['bottom slideover', { slideover: true, position: 'bottom' }, '0% calc(-2.5% - 16px)'],
+        ['top slideover', { slideover: true, position: 'top' }, '0% calc(2.5% + 16px)'],
+        ['modal at the top', { position: 'top' }, '0% calc(2.5% + 16px)'],
+    ])('cascades a covered %s away from its edge', async (_name, props, translate) => {
+        mountModals([{ name: 'a', ...props }, { name: 'b' }])
+        const a = await open('#a')
+        await open('#b')
+        await settled()
+
+        expect(style(content(a.id)).translate).toBe(translate)
+    })
+
+    it('hides a modal three levels deep', async () => {
+        mountModals(['a', 'b', 'c', 'd'].map((name) => ({ name })))
+        const [a, b] = [await open('#a'), await open('#b')]
+        await open('#c')
+        await open('#d')
+        await settled()
+
+        expect(style(content(a.id)).opacity).toBe('0')
+        expect(style(content(b.id)).opacity).toBe('1')
     })
 
     it.each([
