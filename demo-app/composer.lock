@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0920a4e4eb106c8eafcf07ca45695aff",
+    "content-hash": "e72ea9f36ebda35c581f692d259d2860",
     "packages": [
         {
             "name": "brick/math",
@@ -1133,16 +1133,16 @@
         },
         {
             "name": "inertiaui/modal",
-            "version": "4.1.0",
+            "version": "4.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/modal.git",
-                "reference": "c47bcf0af57185fe0ed3feeb39ac72de90d84df8"
+                "reference": "039d6ddffaa9fab1e6d5b5c52cec41848dda0901"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/modal/zipball/c47bcf0af57185fe0ed3feeb39ac72de90d84df8",
-                "reference": "c47bcf0af57185fe0ed3feeb39ac72de90d84df8",
+                "url": "https://api.github.com/repos/inertiaui/modal/zipball/039d6ddffaa9fab1e6d5b5c52cec41848dda0901",
+                "reference": "039d6ddffaa9fab1e6d5b5c52cec41848dda0901",
                 "shasum": ""
             },
             "require": {
@@ -1181,7 +1181,7 @@
             "homepage": "https://github.com/inertiaui/modal",
             "support": {
                 "issues": "https://github.com/inertiaui/modal/issues",
-                "source": "https://github.com/inertiaui/modal/tree/4.1.0"
+                "source": "https://github.com/inertiaui/modal/tree/4.3.0"
             },
             "funding": [
                 {
@@ -1189,7 +1189,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-10T16:17:23+00:00"
+            "time": "2026-12-21T17:31:12+00:00"
         },
         {
             "name": "laravel/framework",

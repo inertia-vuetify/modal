@@ -72,6 +72,20 @@ describe('routed modals', () => {
     })
 })
 
+describe('reload on close', () => {
+    it('reloads the page beneath once the user closes the modal', async () => {
+        route('/users/create', defineComponent({ render: () => h(Modal, { reloadOnClose: true }, () => 'Create user') }))
+        mountModals()
+        await open('/users/create')
+        expect(requests).toHaveLength(1)
+
+        await userEvent.keyboard('{Escape}')
+        await expectClosed()
+        await vi.waitFor(() => expect(requests).toHaveLength(2))
+        expect(requests[1].url).toBe(location.pathname + location.search)
+    })
+})
+
 describe('direct visits', () => {
     it('shows the modal over the skeleton, then over its base page', async () => {
         // The engine keeps the last page across mounts and would show it beneath at once, so the base is another URL.
