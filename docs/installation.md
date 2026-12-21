@@ -37,11 +37,11 @@ The `withModal` function sets up the modals only, so the function you pass to `w
 
 Modals render next to your pages, inside Inertia's app. Anything you install on the app, such as Vuetify or another Vue plugin, reaches the modals as well. A provider in a persistent layout doesn't, as the modals render outside the layout.
 
-Inertia accepts either `withApp` or a `setup` function, not both. To mount the app with your own `setup` function, use the `ModalRoot` component, as described in [Custom App Mounting](/custom-app-mounting).
+Inertia accepts either `withApp` or a `setup` function, not both. To mount the app with your own `setup` function, use the `ModalRoot` component, as described in [Custom App Mounting](custom-app-mounting.md).
 
 ## Vuetify Configuration
 
-The package renders with Vuetify components and ships no stylesheet, so there is nothing to import besides Vuetify's own styles. The close button uses Vuetify's `$close` icon alias and the `$vuetify.close` locale message, so it follows your icon set and language. See [Styling](/styling) to change the look of the modals.
+The package renders with Vuetify components and ships no stylesheet, so there is nothing to import besides Vuetify's own styles. The close button uses Vuetify's `$close` icon alias and the `$vuetify.close` locale message, so it follows your icon set and language. See [Styling](styling.md) to change the look of the modals.
 
 ## Server-Side Rendering
 
@@ -67,4 +67,4 @@ export default defineConfig({
 })
 ```
 
-On a direct visit to a modal URL, the server renders the [skeleton](/base-route-url#skeleton), and the modal opens once the page hydrates in the browser.
+On a direct visit to a modal URL, the server renders the [skeleton](base-route-url.md#skeleton), and the modal opens once the page hydrates in the browser.

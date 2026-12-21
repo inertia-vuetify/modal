@@ -4,7 +4,7 @@ The `Modal` component renders your page in a Vuetify card. This page covers the 
 
 ## Header and Footer
 
-By default, the whole card of a modal scrolls once its content is taller than the screen, so a long form pushes its buttons out of view. To keep the header and the buttons in view, set the [`scroll`](/configuration#scroll) prop to `inside` and pass the content of the header and footer separately, in the `header` and `footer` slots. Only the body between the header and footer then scrolls:
+By default, the whole card of a modal scrolls once its content is taller than the screen, so a long form pushes its buttons out of view. To keep the header and the buttons in view, set the [`scroll`](configuration.md#scroll) prop to `inside` and pass the content of the header and footer separately, in the `header` and `footer` slots. Only the body between the header and footer then scrolls:
 
 ```vue
 <script setup>
@@ -27,7 +27,7 @@ import { Modal } from '@inertia-vuetify/modal'
 
 The footer sits outside the form, so the example gives the form an `id` and points the submit button to it with the `form` attribute.
 
-The `header` and `footer` slots receive the same props as the default slot. The header is a `v-card-item`, with the close button at its end, and the footer is a `v-card-actions`. The `title` and `description` props render in the same header, above the `header` slot, which may hold the [`ModalTitle` and `ModalDescription`](/basic-usage#title-and-description) components or any other content:
+The `header` and `footer` slots receive the same props as the default slot. The header is a `v-card-item`, with the close button at its end, and the footer is a `v-card-actions`. The `title` and `description` props render in the same header, above the `header` slot, which may hold the [`ModalTitle` and `ModalDescription`](basic-usage.md#title-and-description) components or any other content:
 
 ```vue
 <template>
@@ -64,4 +64,4 @@ import { Modal, ModalFooter } from '@inertia-vuetify/modal'
 
 ## Fullscreen Modals and Sheets
 
-A [`fullscreen`](/configuration#fullscreen) modal works well with a header and footer and `scroll="inside"`, so both stay at the edges of the screen. A [bottom sheet](/configuration#sheet-below) always scrolls its body between its header and footer.
+A [`fullscreen`](configuration.md#fullscreen) modal works well with a header and footer and `scroll="inside"`, so both stay at the edges of the screen. A [bottom sheet](configuration.md#sheet-below) always scrolls its body between its header and footer.

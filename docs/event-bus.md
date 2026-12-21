@@ -32,7 +32,7 @@ function increaseBy(amount) {
 </template>
 ```
 
-A child component of the modal may emit events with the `emit` method of the [`useModal`](/modal-props#accessing-props-using-usemodal) function as well.
+A child component of the modal may emit events with the `emit` method of the [`useModal`](modal-props.md#accessing-props-using-usemodal) function as well.
 
 ## Listening to Events
 
@@ -48,7 +48,7 @@ The page that opened the modal listens to its events on the `ModalLink` or `Moda
 
 The package matches event names in kebab case, so `emit('increaseBy')` reaches both an `increaseBy` and an `increase-by` listener. Listeners named like a standard DOM event, such as `@change`, stay on the link's element and don't receive modal events, so give your modal events other names.
 
-To add listeners to a modal you [open programmatically](/basic-usage#programmatic-usage), pass them in the `listeners` option:
+To add listeners to a modal you [open programmatically](basic-usage.md#programmatic-usage), pass them in the `listeners` option:
 
 ```js
 visitModal('/counter', {
@@ -72,4 +72,4 @@ The package removes the listeners of a modal once it has closed and left the scr
 
 ## Nested / Stacked Modals
 
-To communicate between nested modals, see [Nested / Stacked Modals](/nested-stacked-modals#communicating-between-modals).
+To communicate between nested modals, see [Nested / Stacked Modals](nested-stacked-modals.md#communicating-between-modals).

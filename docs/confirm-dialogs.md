@@ -1,6 +1,6 @@
 # Confirm and Alert Dialogs
 
-The package ships two functions that ask the user something in a dialog. The `confirm` function returns a promise that resolves to `true` or `false`, and the `alert` function returns a promise that resolves once the user dismisses it. The dialog is a Vuetify card with `v-btn` buttons, follows your [theme](/styling), and opens on top of any open modals. Unlike the browser's own `window.confirm`, it doesn't block the page while it waits.
+The package ships two functions that ask the user something in a dialog. The `confirm` function returns a promise that resolves to `true` or `false`, and the `alert` function returns a promise that resolves once the user dismisses it. The dialog is a Vuetify card with `v-btn` buttons, follows your [theme](styling.md), and opens on top of any open modals. Unlike the browser's own `window.confirm`, it doesn't block the page while it waits.
 
 ## Confirm
 
@@ -25,7 +25,7 @@ async function deleteUser() {
 </template>
 ```
 
-Inside a file that imports it, the package's `confirm` function takes the place of the browser's global `confirm`. You may call it from anywhere in the browser, such as a store or a composable, once the app is set up with [`withModal`](/installation#inertia-js-configuration).
+Inside a file that imports it, the package's `confirm` function takes the place of the browser's global `confirm`. You may call it from anywhere in the browser, such as a store or a composable, once the app is set up with [`withModal`](installation.md#inertiajs-configuration).
 
 ### Options
 
@@ -64,7 +64,7 @@ await alert({
 
 ## Confirming Before a Modal Opens
 
-To ask before a modal opens, await the `confirm` function and open the modal with the [`visitModal`](/programmatic-usage) function once the user confirms:
+To ask before a modal opens, await the `confirm` function and open the modal with the [`visitModal`](programmatic-usage.md) function once the user confirms:
 
 ```vue
 <script setup>
@@ -90,7 +90,7 @@ For a link, the `confirm` prop of the `ModalLink` and `ModalBtn` components does
 
 ## Unsaved Changes
 
-A [guard](/close-modal#unsaved-changes) for unsaved changes asks with the same dialog, with the message of the guard as its title. After the user goes Back, the address bar already shows the previous page while the dialog asks, and returns to the modal's URL once the user stays. To ask with the browser's own dialog instead, or with a dialog of your own, set the `confirm` option of the [configuration](/configuration#confirming-unsaved-changes):
+A [guard](close-modal.md#unsaved-changes) for unsaved changes asks with the same dialog, with the message of the guard as its title. After the user goes Back, the address bar already shows the previous page while the dialog asks, and returns to the modal's URL once the user stays. To ask with the browser's own dialog instead, or with a dialog of your own, set the `confirm` option of the [configuration](configuration.md#confirming-unsaved-changes):
 
 ```js
 putConfig('confirm', (message) => window.confirm(message))
@@ -112,21 +112,21 @@ The options of a single dialog take precedence over the configuration.
 
 ## Look and Behavior
 
-The dialog is a modal with the `alertdialog` [role](/configuration#role), named and described by its title and description, and without a close button. Focus starts on the cancel button of a confirm dialog, the safe choice, and on the only button of an alert.
+The dialog is a modal with the `alertdialog` [role](configuration.md#role), named and described by its title and description, and without a close button. Focus starts on the cancel button of a confirm dialog, the safe choice, and on the only button of an alert.
 
-It always opens as a modal of the `lg` width, never as a slideover, a fullscreen modal, or a sheet. The `Esc` key and outside clicks always close it, whatever the configuration says. It takes the other options from the [configuration](/configuration) of modals, such as the position and the part classes, and the [Vuetify defaults](/styling#vuetify-defaults) of your modals.
+It always opens as a modal of the `lg` width, never as a slideover, a fullscreen modal, or a sheet. The `Esc` key and outside clicks always close it, whatever the configuration says. It takes the other options from the [configuration](configuration.md) of modals, such as the position and the part classes, and the [Vuetify defaults](styling.md#vuetify-defaults) of your modals.
 
-To replace the dialog of both functions, set the `alertDialog` option of the [configuration](/configuration#default-configuration) to a component with a `Modal` at its root. It receives the `title`, `description`, `actionText`, `cancelText` (confirm only), and `variant` props, and calls `resolve(true)` once the user confirms:
+To replace the dialog of both functions, set the `alertDialog` option of the [configuration](configuration.md#default-configuration) to a component with a `Modal` at its root. It receives the `title`, `description`, `actionText`, `cancelText` (confirm only), and `variant` props, and calls `resolve(true)` once the user confirms:
 
 ```js
 putConfig('alertDialog', MyAlertDialog)
 ```
 
-To show something else, such as a form or a list, open a component of your own with the `visitModal` function, as described in [Opening a Component](/programmatic-usage#opening-a-component). The `confirm` and `alert` functions open their dialog in the same way, and resolve with the [result](/close-modal#closing-with-a-result) it closes with.
+To show something else, such as a form or a list, open a component of your own with the `visitModal` function, as described in [Opening a Component](programmatic-usage.md#opening-a-component). The `confirm` and `alert` functions open their dialog in the same way, and resolve with the [result](close-modal.md#closing-with-a-result) it closes with.
 
 ## Testing
 
-In browser tests, the dialog is a modal in the stack like any other, so the [selectors](/testing#browser-testing) of a modal find it. Its confirm button has the `im-alert-dialog-action` class, and its cancel button the `im-alert-dialog-cancel` class:
+In browser tests, the dialog is a modal in the stack like any other, so the [selectors](testing.md#browser-testing) of a modal find it. Its confirm button has the `im-alert-dialog-action` class, and its cancel button the `im-alert-dialog-cancel` class:
 
 ```php
 it('keeps the user when the confirmation is cancelled', function () {

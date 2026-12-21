@@ -1,6 +1,6 @@
 # Basic Usage
 
-As described in the [introduction](/introduction), the package has two main components: `Modal` and `ModalLink`. This page covers both components, the `ModalBtn` component, and how to open a modal from your own code.
+As described in the [introduction](introduction.md), the package has two main components: `Modal` and `ModalLink`. This page covers both components, the `ModalBtn` component, and how to open a modal from your own code.
 
 To use the components, import them into your page:
 
@@ -49,8 +49,8 @@ The `Modal` component emits several events that you may listen to:
 - `after-enter`: Triggered once the modal has finished its enter animation.
 - `after-leave`: Triggered after the modal has been removed from the DOM.
 - `blur`: Triggered when the modal loses focus because another modal opened on top of it.
-- `close`: Triggered when the modal closes. It receives the `reason` and the `result` the modal closed with, as described in [Closing With a Result](/close-modal#closing-with-a-result).
-- `close-prevented`: Triggered when the `Esc` key, a click outside, or a swipe didn't close the modal. See [Prevented Closes](/close-modal#prevented-closes).
+- `close`: Triggered when the modal closes. It receives the `reason` and the `result` the modal closed with, as described in [Closing With a Result](close-modal.md#closing-with-a-result).
+- `close-prevented`: Triggered when the `Esc` key, a click outside, or a swipe didn't close the modal. See [Prevented Closes](close-modal.md#prevented-closes).
 - `focus`: Triggered when the modal gains focus because the modal on top of it closed.
 - `success`: Triggered when the modal has been fetched and opened.
 
@@ -64,9 +64,9 @@ The `Modal` component emits several events that you may listen to:
 
 ### Customizing the Modal
 
-You may add props to the `Modal` component to customize its behavior and style, such as `slideover` to open the page as a slideover. See [Configuration](/configuration) for all available props, and [Styling](/styling) for the `dialog-props` and `card-props` props, which pass props to the `v-dialog` and the `v-card`.
+You may add props to the `Modal` component to customize its behavior and style, such as `slideover` to open the page as a slideover. See [Configuration](configuration.md) for all available props, and [Styling](styling.md) for the `dialog-props` and `card-props` props, which pass props to the `v-dialog` and the `v-card`.
 
-To keep a header and footer in view while the body scrolls, see [Modal Layout](/modal-layout).
+To keep a header and footer in view while the body scrolls, see [Modal Layout](modal-layout.md).
 
 ### Title and Description
 
@@ -114,7 +114,7 @@ The `ModalLink` component works like Inertia's [built-in `Link` component](https
 </template>
 ```
 
-A click with a modifier key or the middle mouse button leaves a `ModalLink` to the browser, like a regular link, so Cmd-click and Ctrl-click open its URL in a new tab. The new tab loads the URL as a [direct visit](/base-route-url#direct-visits), so the modal opens there over its base page. A link with a `target` other than `_self` opens its URL as well. A `ModalLink` [rendered as a button](#custom-tag), one with a `method` other than `GET`, and one that opens a [local modal](/local-modals) have no URL the browser may open, so they open the modal on a modifier click too.
+A click with a modifier key or the middle mouse button leaves a `ModalLink` to the browser, like a regular link, so Cmd-click and Ctrl-click open its URL in a new tab. The new tab loads the URL as a [direct visit](base-route-url.md#direct-visits), so the modal opens there over its base page. A link with a `target` other than `_self` opens its URL as well. A `ModalLink` [rendered as a button](#custom-tag), one with a `method` other than `GET`, and one that opens a [local modal](local-modals.md) have no URL the browser may open, so they open the modal on a modifier click too.
 
 ### Method and Data
 
@@ -219,7 +219,7 @@ The `error` event fires when the modal request fails, or when the server redirec
 </template>
 ```
 
-The `after-enter` event fires once the modal has finished its enter animation, the `close` event fires when the modal closes, and the `after-leave` event fires after the modal has been removed from the DOM. The `close` event receives the `reason` and the `result` the modal closed with, so a modal may [hand a value back](/close-modal#closing-with-a-result) to the page or the modal that opened it. The `close-prevented` event fires when the `Esc` key, a click outside, or a swipe didn't close the modal, as described in [Prevented Closes](/close-modal#prevented-closes):
+The `after-enter` event fires once the modal has finished its enter animation, the `close` event fires when the modal closes, and the `after-leave` event fires after the modal has been removed from the DOM. The `close` event receives the `reason` and the `result` the modal closed with, so a modal may [hand a value back](close-modal.md#closing-with-a-result) to the page or the modal that opened it. The `close-prevented` event fires when the `Esc` key, a click outside, or a swipe didn't close the modal, as described in [Prevented Closes](close-modal.md#prevented-closes):
 
 ```vue
 <template>
@@ -234,9 +234,9 @@ The `after-enter` event fires once the modal has finished its enter animation, t
 
 ### Customizing
 
-Like the `Modal` component, the `ModalLink` component accepts props to customize the behavior and style of the modal it opens. See [Configuration](/configuration) for all available props.
+Like the `Modal` component, the `ModalLink` component accepts props to customize the behavior and style of the modal it opens. See [Configuration](configuration.md) for all available props.
 
-To load a modal before the user clicks its link, or to open it at once with a loading panel, see [Prefetching and Instant Modals](/prefetching).
+To load a modal before the user clicks its link, or to open it at once with a loading panel, see [Prefetching and Instant Modals](prefetching.md).
 
 ## `ModalBtn` Component
 
@@ -276,10 +276,10 @@ function createUserModal() {
 </template>
 ```
 
-To open a [local modal](/local-modals), prefix its name with a `#`:
+To open a [local modal](local-modals.md), prefix its name with a `#`:
 
 ```js
 visitModal('#confirm-action')
 ```
 
-The `visitModal` function also opens components, accepts options for the visit, and resolves to the modal it opens. See [Programmatic Usage](/programmatic-usage) for these and for the modal stack.
+The `visitModal` function also opens components, accepts options for the visit, and resolves to the modal it opens. See [Programmatic Usage](programmatic-usage.md) for these and for the modal stack.

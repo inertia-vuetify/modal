@@ -118,7 +118,7 @@ A modal opens once the server responds to its request. To open it at once instea
 
 While it loads, the modal only knows the props of the `ModalLink`, not the ones the page's `Modal` component declares. Set the size and type on the link, such as `max-width` or `slideover`, so the loading panel already has the size of the page that replaces it. The loading panel takes the place of the progress bar, unless you pass the `progress` prop yourself.
 
-To open an instant modal from options you build on the server, as described in [Server-Side Configuration](/configuration#server-side-configuration), chain the `instant` method to a `ModalVisit`:
+To open an instant modal from options you build on the server, as described in [Server-Side Configuration](configuration.md#server-side-configuration), chain the `instant` method to a `ModalVisit`:
 
 ```php
 use InertiaUI\Modal\ModalConfig;
@@ -129,9 +129,9 @@ $visit = ModalVisit::make()
     ->config(ModalConfig::make()->maxWidth('2xl'));
 ```
 
-The user may close the loading panel like any modal, and the page that arrives later is then left out. A failed request closes the modal with the `error` [close reason](/close-modal#close-reasons). A response with a page that isn't a modal, such as the login page after the session expired, closes the modal and renders the page as usual. In both cases, the `error` event fires.
+The user may close the loading panel like any modal, and the page that arrives later is then left out. A failed request closes the modal with the `error` [close reason](close-modal.md#close-reasons). A response with a page that isn't a modal, such as the login page after the session expired, closes the modal and renders the page as usual. In both cases, the `error` event fires.
 
-The loading panel shows a `v-skeleton-loader` in the `Modal` component. Once the page arrives, it takes the place of the loading panel in the same dialog, without a second enter animation. To show something else, see [Loading Panel](/configuration#loading-panel) in the configuration. A [`HeadlessModal`](/headless-mode#loading-state) receives a `loading` slot prop instead.
+The loading panel shows a `v-skeleton-loader` in the `Modal` component. Once the page arrives, it takes the place of the loading panel in the same dialog, without a second enter animation. To show something else, see [Loading Panel](configuration.md#loading-panel) in the configuration. A [`HeadlessModal`](headless-mode.md#loading-state) receives a `loading` slot prop instead.
 
 ## Progress Bar
 
@@ -145,4 +145,4 @@ Inertia's progress bar shows once a modal request takes longer than 250 millisec
 </template>
 ```
 
-Passing `false` hides the progress bar for the link. To change the default for every modal, see [Progress Bar](/configuration#progress-bar) in the configuration.
+Passing `false` hides the progress bar for the link. To change the default for every modal, see [Progress Bar](configuration.md#progress-bar) in the configuration.

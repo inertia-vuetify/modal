@@ -1,6 +1,6 @@
 # Custom App Mounting
 
-The `withModal` function from the [Inertia.js configuration](/installation#inertia-js-configuration) covers most apps. To mount the app with your own `setup` function instead, wrap Inertia's `App` in the `ModalRoot` component. `ModalRoot` renders the modal stack next to your pages, and renders the [skeleton](/base-route-url#skeleton) beneath a modal that opens on a [direct visit](/base-route-url#direct-visits). It reads the initial page from the `App`, so it needs no props of its own. `ModalRoot` throws an error when it finds no `App` among its children.
+The `withModal` function from the [Inertia.js configuration](installation.md#inertiajs-configuration) covers most apps. To mount the app with your own `setup` function instead, wrap Inertia's `App` in the `ModalRoot` component. `ModalRoot` renders the modal stack next to your pages, and renders the [skeleton](base-route-url.md#skeleton) beneath a modal that opens on a [direct visit](base-route-url.md#direct-visits). It reads the initial page from the `App`, so it needs no props of its own. `ModalRoot` throws an error when it finds no `App` among its children.
 
 Render `ModalRoot` with the Inertia `App` as its default slot:
 
@@ -25,7 +25,7 @@ Inside the slot, the `App` may sit inside other elements, or in the default slot
 
 ## Skeleton
 
-To use another [skeleton](/base-route-url#skeleton) than the one from the configuration, pass a component to the `skeleton` prop of `ModalRoot`:
+To use another [skeleton](base-route-url.md#skeleton) than the one from the configuration, pass a component to the `skeleton` prop of `ModalRoot`:
 
 ```js
 import { ModalRoot } from '@inertia-vuetify/modal'
@@ -52,7 +52,7 @@ h(ModalRoot, null, {
 
 ## Loading Panel
 
-The `loading` prop of `ModalRoot` takes a component for the [loading panel](/configuration#loading-panel) of instant modals, and takes precedence over the `loading` configuration option. The `loading` slot of `ModalRoot` is the loading panel itself, so give its content a `Modal` at its root.
+The `loading` prop of `ModalRoot` takes a component for the [loading panel](configuration.md#loading-panel) of instant modals, and takes precedence over the `loading` configuration option. The `loading` slot of `ModalRoot` is the loading panel itself, so give its content a `Modal` at its root.
 
 ## Server-Side Rendering
 
