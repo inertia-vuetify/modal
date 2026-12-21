@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { Modal, ModalBtn } from '../../src'
-import { mountModals, reset, route, stack } from './helpers'
+import { expectClosed, mountModals, overlay, reset, route, stack } from './helpers'
 
 afterEach(reset)
 
@@ -65,15 +65,34 @@ describe('ModalBtn', () => {
         expect(mountButton('#test', { icon: '$plus' }, {}).querySelector('.v-icon')).toBeTruthy()
     })
 
-    it('does not open the modal while it is disabled', async () => {
-        mountButton('#test', { disabled: true })
-        const button = document.querySelector<HTMLElement>('.v-btn')!
-
+    it('does not open the modal while it is disabled, and stays the element that gets the focus back', async () => {
+        const disabled = ref(false)
+        mountModals([{ name: 'test' }], { extra: () => h(ModalBtn, { href: '#test', disabled: disabled.value }, () => 'Open') })
+        const button = document.querySelector<HTMLAnchorElement>('a.v-btn')!
         button.focus()
-        expect(document.activeElement).not.toBe(button)
-        button.click()
+
+        disabled.value = true
+        await nextTick()
+        expect(button.tabIndex).toBe(-1)
+        expect(button.getAttribute('aria-disabled')).toBe('true')
+        const url = location.href
+        await userEvent.keyboard('{Enter}')
         await new Promise((resolve) => setTimeout(resolve, 200))
         expect(stack.value).toHaveLength(0)
+        expect(location.href).toBe(url)
+
+        disabled.value = false
+        await nextTick()
+        await userEvent.keyboard('{Enter}')
+        await vi.waitFor(() => expect(overlay()?.contains(document.activeElement)).toBe(true))
+
+        disabled.value = true
+        await nextTick()
+        disabled.value = false
+        await nextTick()
+        await userEvent.keyboard('{Escape}')
+        await expectClosed()
+        expect(document.activeElement).toBe(button)
     })
 
     it('leaves modified clicks to the browser', async () => {

@@ -240,7 +240,7 @@ To load a modal before the user clicks its link, or to open it at once with a lo
 
 ## `ModalBtn` Component
 
-The `ModalBtn` component is a `ModalLink` that renders a Vuetify `v-btn`. It accepts every prop and event of `ModalLink` and every prop of `v-btn`, and shows the button's `loading` state while the modal request runs:
+The `ModalBtn` component is a `ModalLink` that renders a Vuetify `v-btn`. It accepts every prop and event of `ModalLink` except `as`, and every prop of `v-btn`, and shows the button's `loading` state while the modal request runs:
 
 ```vue
 <script setup>

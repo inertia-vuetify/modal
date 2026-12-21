@@ -13,10 +13,18 @@ const names = ['default', 'prepend', 'append', 'loader'] as const
 defineSlots<{ [Name in (typeof names)[number]]?: (props: { loading: boolean }) => unknown }>()
 
 // ModalLink hands its loading state to its slot and the link's attributes and listeners to `as`,
-// so `as` puts those on the button the slot renders. Without an href, VBtn renders a real button,
-// which the disabled state keeps from the keyboard too.
-const Link: FunctionalComponent<{ disabled?: boolean | ''; href?: string }> = (props, { slots }) =>
-    cloneVNode(slots.default!()[0], { ...props, href: props.disabled || props.disabled === '' ? undefined : props.href })
+// so `as` puts those on the button the slot renders. A link has no disabled state, and Vuetify only
+// stops the pointer. It stays the same element, as an open modal returns the focus to it.
+const Link: FunctionalComponent<{ disabled?: boolean | '' }> = (props, { slots }) =>
+    cloneVNode(
+        slots.default!()[0],
+        props.disabled || props.disabled === ''
+            ? { ...props, tabindex: -1, 'aria-disabled': true, onClick: (event: MouseEvent) => event.preventDefault() }
+            : props,
+    )
+
+// Vue would add the listeners once more, with the click that a disabled button drops.
+Link.inheritAttrs = false
 </script>
 
 <template>

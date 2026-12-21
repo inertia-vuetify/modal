@@ -287,7 +287,7 @@ createVuetify({
 
 ### `<ModalBtn>`
 
-A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` props and the `ModalLink` props below; `position`, `max-width` and `replace` go to the modal. The `default`, `prepend`, `append` and `loader` slots receive `loading`.
+A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` props and the `ModalLink` props below except `as`; `position`, `max-width` and `replace` go to the modal. The `default`, `prepend`, `append` and `loader` slots receive `loading`.
 
 ### `<ModalLink>`
 
