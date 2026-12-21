@@ -70,6 +70,21 @@ describe('routed modals', () => {
         modal.close()
         await expectClosed()
     })
+
+    it.each([
+        ['does not block the page', { blocking: false }, {}],
+        ['has no scrim', {}, { dialogProps: { scrim: false } }],
+    ])('swaps the loading panel of an instant modal that %s', async (_name, config, props) => {
+        route('/slow', defineComponent({ render: () => h(Modal, props, () => 'Loaded') }), { delay: 600 })
+        const onError = vi.fn()
+        mountModals().vm.$.appContext.config.errorHandler = onError
+
+        const modal = await visitModal('/slow', { instant: true, config })
+        await vi.waitFor(() => expect(content(modal.id).textContent).toContain('Loaded'))
+        await entered(modal)
+
+        expect(onError).not.toHaveBeenCalled()
+    })
 })
 
 describe('reload on close', () => {

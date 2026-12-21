@@ -389,7 +389,8 @@ if (takesOver) {
     const stop = watch(
         () => dialog.value?.scrimEl,
         (scrim) => {
-            if (!scrim) {
+            // Vuetify hands out a comment where it renders no scrim.
+            if (!(scrim instanceof HTMLElement)) {
                 return
             }
 
