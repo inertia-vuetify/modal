@@ -153,6 +153,7 @@ useModal().guard(() => form.isDirty, 'Discard your changes?')
 ### Confirm and alert
 
 ```js
+import { router } from '@inertiajs/vue3'
 import { alert, confirm } from '@inertia-vuetify/modal'
 
 if (await confirm({ title: 'Delete the user?', confirmText: 'Delete', variant: 'destructive' })) {

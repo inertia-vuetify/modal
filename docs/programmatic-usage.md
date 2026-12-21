@@ -27,6 +27,8 @@ defineProps({ name: String })
 The code that opens it may then wait for the [result](close-modal.md#closing-with-a-result) the modal closes with:
 
 ```js
+import { visitModal } from '@inertia-vuetify/modal'
+import { router } from '@inertiajs/vue3'
 import ConfirmDelete from './ConfirmDelete.vue'
 
 const modal = await visitModal(ConfirmDelete, { props: { name: user.name } })

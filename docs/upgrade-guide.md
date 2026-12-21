@@ -110,8 +110,12 @@ return back()->closeModal(all: true);
 It may also close several modals with `levels`, and hand a `result` back to the code that opened them, as described in [Closing From the Server](close-modal.md#closing-from-the-server). To close the modal from the form instead, such as for an endpoint that returns JSON, use [`closeOnSuccess`](close-modal.md#closing-from-the-form):
 
 ```js
+// In setup, where useModal finds the modal
+const { closeOnSuccess } = useModal() // [!code ++]
+
+// In the submit handler
 form.post('/users') // [!code --]
-form.post('/users', useModal().closeOnSuccess()) // [!code ++]
+form.post('/users', closeOnSuccess()) // [!code ++]
 ```
 
 A form in a nested modal may submit with Inertia's `useForm` or router, and `closeModal` closes only that modal.

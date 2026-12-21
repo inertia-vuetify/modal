@@ -414,6 +414,8 @@ import { putConfig } from '@inertia-vuetify/modal'
 You may call `putConfig` with an object of the defaults you want to set. The following example sets every option to its default value. Modals and slideovers have separate keys:
 
 ```js
+import { confirm, putConfig } from '@inertia-vuetify/modal'
+
 putConfig({
     type: 'modal',
     navigate: false,
