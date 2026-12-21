@@ -13,8 +13,10 @@ const names = ['default', 'prepend', 'append', 'loader'] as const
 defineSlots<{ [Name in (typeof names)[number]]?: (props: { loading: boolean }) => unknown }>()
 
 // ModalLink hands its loading state to its slot and the link's attributes and listeners to `as`,
-// so `as` puts those on the button the slot renders.
-const Link: FunctionalComponent = (props, { slots }) => cloneVNode(slots.default!()[0], props)
+// so `as` puts those on the button the slot renders. Without an href, VBtn renders a real button,
+// which the disabled state keeps from the keyboard too.
+const Link: FunctionalComponent<{ disabled?: boolean | ''; href?: string }> = (props, { slots }) =>
+    cloneVNode(slots.default!()[0], { ...props, href: props.disabled || props.disabled === '' ? undefined : props.href })
 </script>
 
 <template>

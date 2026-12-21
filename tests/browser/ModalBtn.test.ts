@@ -65,6 +65,17 @@ describe('ModalBtn', () => {
         expect(mountButton('#test', { icon: '$plus' }, {}).querySelector('.v-icon')).toBeTruthy()
     })
 
+    it('does not open the modal while it is disabled', async () => {
+        mountButton('#test', { disabled: true })
+        const button = document.querySelector<HTMLElement>('.v-btn')!
+
+        button.focus()
+        expect(document.activeElement).not.toBe(button)
+        button.click()
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        expect(stack.value).toHaveLength(0)
+    })
+
     it('leaves modified clicks to the browser', async () => {
         route('/users/create', defineComponent({ render: () => h(Modal, null, () => 'Create') }))
         const button = mountButton('/users/create')
