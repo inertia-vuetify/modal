@@ -80,19 +80,25 @@ Not supported:
 
 - [x] Commands in the skill's `references/upgrade-checklist.md`, including the
   SSR e2e check through lerd's `ssr` worker
-- [ ] Visual pass of `example/` and `demo-app/`, light and dark, desktop and
-  phone: last done for 4.1.0
+- [x] Visual pass of `example/`, light and dark, desktop and phone
+- [ ] Visual pass of `demo-app/`: last done for 4.1.0; its e2e suite passes
 
 ## Residual Risk
 
-- The example app's gzipped JS is 180.9 kB, against 178.5 kB with 4.1.0 and
-  165.7 kB with 3.x.
+- The example app's gzipped JS is 184.3 kB with Vuetify 4.4, against 178.5 kB
+  with 4.1.0 and Vuetify 4.3, and 165.7 kB with 3.x.
 - Importing anything from the main entry `@inertiaui/modal-vue` brings the
   styled components back into the bundle; both entries share one stack.
 - A `keepMounted` modal keeps the kind of transition of its first opening:
   reopened as a slideover after a centered modal, it gets the slideover
   layout but does not slide in from its edge (changing the kind would remount
   the kept content).
+- When `closeOnError` closes the lowest of several modals, the page beneath can
+  scroll until the others close: Vuetify gives the scroll lock to the first
+  dialog only.
+- When a modal closes along with the modals on top of it, a `finalFocus` of one
+  of those is ignored, and the focus returns to the opener of the lowest one.
+  Upstream hands the target down.
 - Instant modals: upstream swaps the loading component for the page, which
   remounts our dialog. The second dialog skips its entrance and pins the
   scrim, but Vuetify re-applies its scroll lock one task later, so the page
