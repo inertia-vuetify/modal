@@ -315,8 +315,16 @@ function focusTarget(target: string | HTMLElement | null, root: ParentNode | nul
 
 function onAfterEnter() {
     entered.value = true
-    // Vuetify focuses the dialog itself unless the focus is already in it.
-    focusTarget(config.value.initialFocus, dialog.value?.contentEl)?.focus()
+    const content = dialog.value?.contentEl
+    const target = focusTarget(config.value.initialFocus, content)
+
+    if (target) {
+        target.focus()
+    } else if (!config.value.blocking && [document.body, openers.get(modal)].includes(document.activeElement as HTMLElement)) {
+        // Vuetify only focuses a dialog that blocks the page. This one leaves the focus where the user moved it meanwhile.
+        content?.focus({ preventScroll: true })
+    }
+
     context.afterEnter()
 }
 

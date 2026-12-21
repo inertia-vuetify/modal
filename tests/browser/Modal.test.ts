@@ -603,6 +603,30 @@ describe('options', () => {
         await expectClosed()
     })
 
+    it('takes the focus when it does not block the page, so Escape closes it from the keyboard', async () => {
+        mountModal({ blocking: false })
+        const opener = document.body.appendChild(document.createElement('button'))
+        opener.focus()
+        await open()
+        expect(overlay().contains(document.activeElement)).toBe(true)
+
+        await pressEscape()
+        await expectClosed()
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it('leaves the focus on the page when the user moved it there before a modal that does not block it was in', async () => {
+        mountModal({ blocking: false })
+        document.body.appendChild(document.createElement('button')).focus()
+        const field = document.body.appendChild(document.createElement('input'))
+        await visitModal('#test')
+        await vi.waitFor(() => expect(overlay()).toBeTruthy())
+        field.focus()
+
+        await vi.waitFor(() => expect(overlay().querySelector('[data-inertiaui-modal-entered="true"]')).toBeTruthy())
+        expect(document.activeElement).toBe(field)
+    })
+
     it('blocks the scroll of the page beneath a modal', async () => {
         mountModal()
         document.body.style.minHeight = '3000px'
