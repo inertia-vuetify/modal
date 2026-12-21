@@ -256,7 +256,7 @@ import { ModalBtn } from '@inertia-vuetify/modal'
 </template>
 ```
 
-The button's `text` and `icon` props work without a slot. The default slot receives the `loading` state, like the slot of `ModalLink`. The button is a link to its `href`, so a click with a modifier key opens the URL in a new tab.
+The button's `text` and `icon` props work without a slot. The `default`, `prepend`, `append`, and `loader` slots of `v-btn` receive the `loading` state, like the slot of `ModalLink`. The `position`, `max-width`, and `replace` props exist on both components. They apply to the modal, not to the button, so use a class or a style to position or size the button itself. The button is a link to its `href`, so a click with a modifier key opens the URL in a new tab.
 
 ## Programmatic Usage
 

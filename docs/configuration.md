@@ -173,7 +173,17 @@ The values name the following widths:
 | `7xl` | 1280px |
 | `full` | 100% |
 
-Any other value gets the default width of the type, `lg` for a modal and `sm` for a slideover. The `getMaxWidth` function of the package returns the width of a value, such as `getMaxWidth('xl')` for `576px`. It takes the value to fall back to as its second argument, which is `lg` by default.
+Any other value, such as `900px`, gets the default width of the type: `lg` for a modal and `sm` for a slideover. For a width of your own, pass it to the dialog on the `Modal` component instead:
+
+```vue
+<template>
+    <Modal :dialog-props="{ maxWidth: 900 }">
+        <!-- ... -->
+    </Modal>
+</template>
+```
+
+The `getMaxWidth` function of the package returns the width of a value, such as `getMaxWidth('xl')` for `576px`. It takes the value to fall back to as its second argument, which is `lg` by default.
 
 To fill the whole screen, see [`fullscreen`](#fullscreen). A slideover at the `top` or `bottom` and a [bottom sheet](#sheet-below) always span the width of the screen, so they ignore `max-width`.
 

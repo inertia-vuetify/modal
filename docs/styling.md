@@ -20,6 +20,8 @@ createVuetify({
 })
 ```
 
+The width and the position of a modal come from the options of the modal, so `maxWidth` and `location` have no effect in these defaults. Set `modal.maxWidth` and `modal.position` in the [default configuration](/configuration#default-configuration) instead.
+
 ## Dialog and Card Props
 
 For a single modal, the `Modal` component takes the `dialog-props` and `card-props` props, which pass props to its `v-dialog` and its `v-card`:

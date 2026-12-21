@@ -286,11 +286,11 @@ createVuetify({
 
 ### `<ModalBtn>`
 
-A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` props and the `ModalLink` props below.
+A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` props and the `ModalLink` props below; `position`, `max-width` and `replace` go to the modal. The `default`, `prepend`, `append` and `loader` slots receive `loading`.
 
 ### `<ModalLink>`
 
-Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `navigate`, `replace`, `instant`, `progress`, `before-close`, `prefetch`, `cache-for` and `cache-tags`, and emits `@start`, `@success`, `@error`, `@close`, `@close-prevented`, `@after-enter`, `@after-leave`, `@focus`, `@blur`, `@prefetching` and `@prefetched`. Ctrl/Cmd-clicks on a link are left to the browser, so they still open a new tab.
+Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `navigate`, `replace`, `instant`, `progress`, `confirm`, `before-close`, `query-string-array-format`, `prefetch`, `cache-for` and `cache-tags`, and emits `@start`, `@success`, `@error`, `@close`, `@close-prevented`, `@after-enter`, `@after-leave`, `@focus`, `@blur`, `@prefetching` and `@prefetched`. Ctrl/Cmd-clicks on a link are left to the browser, so they still open a new tab.
 
 ### Functions
 
