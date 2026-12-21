@@ -41,7 +41,7 @@ const sections = {
         { label: 'Hide', stack: 'hide' },
         { label: 'None', stack: 'none' },
     ],
-}
+} as const
 
 async function ask() {
     const confirmed = await confirm({

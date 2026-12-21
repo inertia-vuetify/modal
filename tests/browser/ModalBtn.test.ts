@@ -25,6 +25,15 @@ describe('ModalBtn', () => {
         expect(stack.value[0].config.maxWidth).toBe('xl')
     })
 
+    it('types the props of the button and the link', () => {
+        // Checked by `bun run typecheck`.
+        h(ModalBtn, { href: '#test', variant: 'tonal', slideover: true, prefetch: 'hover', onClose: ({ reason }) => reason })
+        // @ts-expect-error No variant of v-btn.
+        h(ModalBtn, { href: '#test', variant: 'nope' })
+        // @ts-expect-error No breakpoint of the modal options.
+        h(ModalBtn, { href: '#test', sheetBelow: 'phone' })
+    })
+
     it('renders the text prop when there is no slot', () => {
         expect(mountButton('#test', { text: 'Label' }, {}).textContent).toBe('Label')
     })

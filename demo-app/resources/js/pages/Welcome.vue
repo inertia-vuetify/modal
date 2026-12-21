@@ -25,7 +25,7 @@ const links = [
     { label: 'Long content', href: '/long' },
     { label: 'Stats', href: '/stats' },
     { label: 'Local', href: '#local' },
-];
+] as const;
 
 const confirmed = ref<boolean>();
 
