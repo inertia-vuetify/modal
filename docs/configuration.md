@@ -654,7 +654,7 @@ The `ModalConfig` class has a method for each of the [available props](#availabl
 
 The `maxWidth`, `fullscreenBelow`, and `sheetBelow` methods throw an `InvalidArgumentException` for any other value. The `top`, `center`, `bottom`, `left`, and `right` methods are shortcuts for `position`. A slideover takes every position except `center`.
 
-To [reload the whole stack](#reload-on-close) or close modals on an error status, pass the options to the constructor:
+The `reloadOnClose` method requires version 4.2 or later of the `inertiaui/modal` Laravel package. To [reload the whole stack](#reload-on-close) or close modals on an error status, pass the options to the constructor instead:
 
 ```php
 use InertiaUI\Modal\ModalConfig;
