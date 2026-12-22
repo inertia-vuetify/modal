@@ -49,7 +49,7 @@ Everything here is presentation. `src/` replaces upstream's styled `Modal`,
   them after an object-form `putConfig` or a reset.
 - The dialog of `confirm()`/`alert()` ignores a global `reloadOnClose`. Upstream's
   dialog does not override it, so answering one there reloads what is beneath
-  (seen in 4.3.0, not reported yet).
+  (seen in 4.3.0, [#347](https://github.com/inertiaui/modal/issues/347)).
 - Local additions: `dialogProps` and `cardProps` on `Modal`, `ModalBtn`,
   `InertiaModal` Vuetify defaults, the `getMaxWidth` export.
 
