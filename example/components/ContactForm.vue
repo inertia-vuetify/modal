@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { SubmitEventPromise } from 'vuetify'
 import { useModal } from '../../src'
 
 const modal = useModal()!
@@ -8,10 +9,16 @@ const message = ref('')
 const required = [(value: string) => !!value || 'Required']
 
 modal.guard(() => !!(name.value || message.value), 'Discard your message?')
+
+async function submit(event: SubmitEventPromise) {
+    if ((await event).valid) {
+        modal.resolve({ name: name.value, message: message.value }, { force: true })
+    }
+}
 </script>
 
 <template>
-    <v-form @submit.prevent="modal.resolve({ name, message }, { force: true })">
+    <v-form @submit.prevent="submit">
         <v-text-field v-model="name" label="Name" :rules="required" />
         <v-textarea v-model="message" label="Message" rows="3" />
 

@@ -116,7 +116,41 @@ function reloadPermissions() {
 </template>
 ```
 
-A child component of the modal may call the `reload` method of the [`useModal`](/modal-props#accessing-props-using-usemodal) function as well.
+A child component of the modal may call the `reload` method of the [`useModal`](modal-props.md#accessing-props-using-usemodal) function as well.
+
+## Reloading the Stack
+
+To refresh the page beneath and every open modal, such as after a save that several of them show, call the `reloadAll` function of `useModalStack`:
+
+```js
+import { useModalStack } from '@inertia-vuetify/modal'
+
+const { reloadAll } = useModalStack()
+
+reloadAll()
+```
+
+Each modal reloads its own URL. The page beneath reloads once after them, unless the user left it meanwhile. Local and component modals have no URL to reload, so they stay as they are. Like Inertia's `router.reload`, the function returns without waiting for the requests.
+
+The `only` and `except` options apply to the page and to each modal:
+
+```js
+reloadAll({ only: ['appointments'] })
+```
+
+To refresh the stack whenever a modal closes, see [`reload-on-close`](configuration.md#reload-on-close).
+
+### Closing Unavailable Modals
+
+An error during a reload shows Inertia's usual error page by default. To close a modal whose record no longer exists instead, pass the HTTP statuses to close on:
+
+```js
+reloadAll({ closeOnError: [404] })
+```
+
+A modal that gets one of them closes with the `error` [close reason](close-modal.md#close-reasons). The modals on top of it stay open, and no error page shows for that response. The page beneath keeps its usual error handling. The `reload` method of a modal takes the same option.
+
+> **Warning:** The modal closes even with unsaved changes, as before-close callbacks can't cancel it. Only pass statuses that make the modal unusable. A 401 or 403 means that the user may not see the record, not that it's gone.
 
 ## Polling
 
@@ -140,9 +174,17 @@ Polling stops once the modal closes. To start polling later, such as from a butt
 const { start, stop } = modal.poll(2000, { only: ['export'] }, { autoStart: false })
 ```
 
+A poll goes on while the browser tab is in the background. To pause it there, pass `background: 'pause'`:
+
+```js
+modal.poll(2000, { only: ['export'] }, { background: 'pause' })
+```
+
+A paused poll makes the reload it skipped as soon as the tab shows again, and goes on with its interval from there.
+
 ## Example With Nested / Stacked Modal
 
-The `reload` function also helps with [nested modals](/nested-stacked-modals). For example, you may reload the parent modal once the child modal closes:
+The `reload` function also helps with [nested modals](nested-stacked-modals.md). For example, you may reload the parent modal once the child modal closes:
 
 ```vue
 <script setup>
@@ -165,3 +207,13 @@ const roleId = ref(null)
 ```
 
 In this example, the child modal creates a new role. Once it closes, the parent modal reloads its `roles` prop, so the new role appears in the select.
+
+The [`reload-on-close`](configuration.md#reload-on-close) prop does the same without a `close` handler. It reloads the parent modal when the user closes the child modal, but not when the server closes it with `closeModal`:
+
+```vue
+<template>
+    <ModalBtn href="/roles/create" :reload-on-close="{ only: ['roles'] }">
+        Add Role
+    </ModalBtn>
+</template>
+```

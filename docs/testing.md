@@ -35,7 +35,7 @@ class EditUserTest extends TestCase
 }
 ```
 
-To check the [base URL](/base-route-url) as well, pass it as the second argument. A test request is a direct visit, so the base URL is the one from `baseRoute` or `baseUrl`. For a URL on your app's own origin, the modal holds the path with its query string, so pass the path instead of the full URL, such as `route('users.index', absolute: false)` instead of `route('users.index')`:
+To check the [base URL](base-route-url.md) as well, pass it as the second argument. A test request is a direct visit, so the base URL is the one from `baseRoute` or `baseUrl`. For a URL on your app's own origin, the modal holds the path with its query string, so pass the path instead of the full URL, such as `route('users.index', absolute: false)` instead of `route('users.index')`:
 
 ```php
 // $user is a User the test created...
@@ -68,7 +68,7 @@ $this->get(route('users.edit', $user))
 
 ## Asserting Closed Modals
 
-The [`closeModal`](/close-modal#closing-from-the-server) method sends its instruction to the browser as Inertia flash data. To assert that a response closes the modal, you may use Inertia's `assertInertiaFlash` method with the `ModalServiceProvider::FLASH_CLOSE` key. Its value is `top` for the top modal and `all` for every modal:
+The [`closeModal`](close-modal.md#closing-from-the-server) method sends its instruction to the browser as Inertia flash data. To assert that a response closes the modal, you may use Inertia's `assertInertiaFlash` method with the `ModalServiceProvider::FLASH_CLOSE` key. Its value is `top` for the top modal and `all` for every modal:
 
 ```php
 use InertiaUI\Modal\ModalServiceProvider;
@@ -78,7 +78,7 @@ $this->post(route('roles.store'), ['name' => 'Editor'])
     ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE, 'top');
 ```
 
-To close more than one [level](/close-modal#closing-from-the-server), or with a [`result`](/close-modal#returning-a-result), the value is an array instead. It holds the number of `levels` to close, or `'all' => true` for every modal, and the `result` when there is one. To assert a single part of the instruction, such as the result, you may use dot notation:
+To close more than one [level](close-modal.md#closing-from-the-server), or with a [`result`](close-modal.md#returning-a-result), the value is an array instead. It holds the number of `levels` to close, or `'all' => true` for every modal, and the `result` when there is one. To assert a single part of the instruction, such as the result, you may use dot notation:
 
 ```php
 use App\Models\Role;
@@ -91,7 +91,7 @@ $this->post(route('roles.store'), ['name' => 'Editor'])
 
 ## Testing Requests From a Modal
 
-While modals are open, the browser sends the path of the page beneath them in the `X-InertiaUI-Modal-Base-Url` header, so [redirects back](/base-route-url#redirecting-back) return to that page instead of to the modal URL in the address bar. To test a form in a modal the same way, send the header with the `Modal::HEADER_BASE_URL` constant. Pass a path, as the browser does: a full URL on another origin than the test request is ignored:
+While modals are open, the browser sends the path of the page beneath them in the `X-InertiaUI-Modal-Base-Url` header, so [redirects back](base-route-url.md#redirecting-back) return to that page instead of to the modal URL in the address bar. To test a form in a modal the same way, send the header with the `Modal::HEADER_BASE_URL` constant. Pass a path, as the browser does: a full URL on another origin than the test request is ignored:
 
 ```php
 use InertiaUI\Modal\Modal;
@@ -127,4 +127,4 @@ it('edits a user in a modal', function () {
 });
 ```
 
-A modal stacked on top of it has position `1`, so `.v-overlay[data-inertiaui-modal-index="1"]` selects the second modal. See [Available Classes](/styling#available-classes) for the other class names. A local modal with [`keep-mounted`](/local-modals#keeping-a-local-modal-mounted) stays in the page while it's closed, so check its `aria-hidden` attribute instead of its presence.
+A modal stacked on top of it has position `1`, so `.v-overlay[data-inertiaui-modal-index="1"]` selects the second modal. See [Available Classes](styling.md#available-classes) for the other class names. A local modal with [`keep-mounted`](local-modals.md#keeping-a-local-modal-mounted) stays in the page while it's closed, so check its `aria-hidden` attribute instead of its presence.

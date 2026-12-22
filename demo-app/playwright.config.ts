@@ -8,5 +8,14 @@ export default defineConfig({
     retries: process.env.CI ? 1 : 0,
     use: { baseURL, trace: 'retain-on-failure' },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-    webServer: process.env.E2E_BASE_URL ? undefined : { command: 'php artisan serve --port=8000', url: baseURL, reuseExistingServer: true },
+    webServer: process.env.E2E_BASE_URL
+        ? undefined
+        : {
+              command: 'php artisan serve --port=8000',
+              url: baseURL,
+              reuseExistingServer: true,
+              // The server workers run in their own process group. Only Laravel's signal handler stops
+              // them: after a SIGKILL they live on and keep Playwright from exiting.
+              gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+          },
 });

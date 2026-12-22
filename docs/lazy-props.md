@@ -35,4 +35,4 @@ defineProps(['team', 'members'])
 </template>
 ```
 
-See [Reload Props](/reload-props) for everything the `reload` method accepts. To load a lazy prop once part of the modal scrolls into view, see [Load When Visible](/load-when-visible).
+See [Reload Props](reload-props.md) for everything the `reload` method accepts. To load a lazy prop once part of the modal scrolls into view, see [Load When Visible](load-when-visible.md).

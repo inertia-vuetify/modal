@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { Modal, ModalBtn } from '../../src'
-import { mountModals, reset, route, stack } from './helpers'
+import { expectClosed, mountModals, overlay, reset, route, stack } from './helpers'
 
 afterEach(reset)
 
@@ -23,6 +23,15 @@ describe('ModalBtn', () => {
         await userEvent.click(button)
         await vi.waitFor(() => expect(stack.value.at(-1)?.isOpen).toBe(true))
         expect(stack.value[0].config.maxWidth).toBe('xl')
+    })
+
+    it('types the props of the button and the link', () => {
+        // Checked by `bun run typecheck`.
+        h(ModalBtn, { href: '#test', variant: 'tonal', slideover: true, prefetch: 'hover', onClose: ({ reason }) => reason })
+        // @ts-expect-error No variant of v-btn.
+        h(ModalBtn, { href: '#test', variant: 'nope' })
+        // @ts-expect-error No breakpoint of the modal options.
+        h(ModalBtn, { href: '#test', sheetBelow: 'phone' })
     })
 
     it('renders the text prop when there is no slot', () => {
@@ -54,6 +63,36 @@ describe('ModalBtn', () => {
 
     it('renders the icon prop when there is no slot', () => {
         expect(mountButton('#test', { icon: '$plus' }, {}).querySelector('.v-icon')).toBeTruthy()
+    })
+
+    it('does not open the modal while it is disabled, and stays the element that gets the focus back', async () => {
+        const disabled = ref(false)
+        mountModals([{ name: 'test' }], { extra: () => h(ModalBtn, { href: '#test', disabled: disabled.value }, () => 'Open') })
+        const button = document.querySelector<HTMLAnchorElement>('a.v-btn')!
+        button.focus()
+
+        disabled.value = true
+        await nextTick()
+        expect(button.tabIndex).toBe(-1)
+        expect(button.getAttribute('aria-disabled')).toBe('true')
+        const url = location.href
+        await userEvent.keyboard('{Enter}')
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        expect(stack.value).toHaveLength(0)
+        expect(location.href).toBe(url)
+
+        disabled.value = false
+        await nextTick()
+        await userEvent.keyboard('{Enter}')
+        await vi.waitFor(() => expect(overlay()?.contains(document.activeElement)).toBe(true))
+
+        disabled.value = true
+        await nextTick()
+        disabled.value = false
+        await nextTick()
+        await userEvent.keyboard('{Escape}')
+        await expectClosed()
+        expect(document.activeElement).toBe(button)
     })
 
     it('leaves modified clicks to the browser', async () => {

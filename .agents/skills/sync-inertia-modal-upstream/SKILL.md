@@ -59,7 +59,9 @@ Classify each commit in the range with the mirror map:
   `ModalLoading.ts`, `ModalParts.ts`, `CloseButton.vue`, and the DOM helpers
   in `common/`. Port the behavior into the Vuetify components; skip classes
   and markup.
-- **Docs** - `docs/v4`: adapt to `docs/` when the behavior exists here.
+- **Docs** - `docs/v4`: adapt to `docs/` when the behavior exists here. Turn
+  its site-root links (`/page#anchor`) into `page.md#anchor`, because our docs
+  are read on GitHub.
 - **Other** - React, CI, playground: skip.
 
 Report new user-facing features to the user with a decision each (map now,

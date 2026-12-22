@@ -10,21 +10,21 @@ The `HeadlessModal` component provides the following slot props:
 | --- | --- |
 | `afterEnter` | Function to call once your enter transition has finished, which emits the `after-enter` event |
 | `afterLeave` | Function to call once your leave transition has finished, which removes the modal from the stack |
-| `close` | Function to [close](/close-modal) the modal |
-| `config` | The [configuration](/configuration) of the modal |
+| `close` | Function to [close](close-modal.md) the modal |
+| `config` | The [configuration](configuration.md) of the modal |
 | `descriptionId` | The ID for the element that describes the dialog, as described in [Title and Description](#title-and-description) |
-| `emit` | Function to [emit an event](/event-bus) |
+| `emit` | Function to [emit an event](event-bus.md) |
 | `getChildModal` | Function to get the modal on top of this one |
 | `getParentModal` | Function to get the modal beneath this one |
 | `id` | The modal's unique ID |
 | `index` | The modal's position in the stack |
 | `isOpen` | Whether the modal is open |
-| `loading` | Whether an [instant modal](/prefetching#instant-modals) is still waiting for its page, as described in [Loading State](#loading-state) |
-| `modalContext` | The object the [`useModal`](/modal-props#accessing-props-using-usemodal) function returns |
+| `loading` | Whether an [instant modal](prefetching.md#instant-modals) is still waiting for its page, as described in [Loading State](#loading-state) |
+| `modalContext` | The object the [`useModal`](modal-props.md#accessing-props-using-usemodal) function returns |
 | `onTopOfStack` | Whether the modal is the top modal |
 | `props` | The modal's own props |
-| `reload` | Function to [reload](/reload-props) the modal's props |
-| `resolve` | Function to close the modal with a [result](/close-modal#closing-with-a-result) for the code that opened it |
+| `reload` | Function to [reload](reload-props.md) the modal's props |
+| `resolve` | Function to close the modal with a [result](close-modal.md#closing-with-a-result) for the code that opened it |
 | `setOpen` | Function to toggle the modal's open state |
 | `shouldRender` | Whether the modal should render its content, which stays `true` until it has left the stack |
 | `titleId` | The ID for the element that names the dialog |
@@ -78,11 +78,11 @@ You may also call the methods through a ref, as the `closeModal` function in the
 
 ## Building Your Own UI
 
-The `HeadlessModal` component keeps the modal in the stack, and the [`useModal`](/modal-props#accessing-props-using-usemodal) function works in everything it renders. It renders no dialog and adds no behavior to the page, though. Your UI renders the dialog and its backdrop, moves focus into it, locks the page's scroll, and closes the modal on the `Esc` key and on outside clicks.
+The `HeadlessModal` component keeps the modal in the stack, and the [`useModal`](modal-props.md#accessing-props-using-usemodal) function works in everything it renders. It renders no dialog and adds no behavior to the page, though. Your UI renders the dialog and its backdrop, moves focus into it, locks the page's scroll, and closes the modal on the `Esc` key and on outside clicks.
 
-Only the top modal should respond to the `Esc` key and outside clicks, which `onTopOfStack` tells you, and only as far as the `closeExplicitly`, `closeOnEscape`, and `closeOnClickOutside` options of `config` allow. Pass the matching [close reason](/close-modal#close-reasons) to `close`, such as `close('escape')`, so [before-close callbacks](/close-modal#before-close) know why the modal closes. To let listeners know that your UI kept the modal open, you may emit the `close-prevented` event of [Prevented Closes](/close-modal#prevented-closes), such as `emit('close-prevented', { reason: 'escape', preventedBy: 'closeOnEscape' })`.
+Only the top modal should respond to the `Esc` key and outside clicks, which `onTopOfStack` tells you, and only as far as the `closeExplicitly`, `closeOnEscape`, and `closeOnClickOutside` options of `config` allow. Pass the matching [close reason](close-modal.md#close-reasons) to `close`, such as `close('escape')`, so [before-close callbacks](close-modal.md#before-close) know why the modal closes. To let listeners know that your UI kept the modal open, you may emit the `close-prevented` event of [Prevented Closes](close-modal.md#prevented-closes), such as `emit('close-prevented', { reason: 'escape', preventedBy: 'closeOnEscape' })`.
 
-The `initialFocus` and `finalFocus` options of `config` hold the [elements to focus](/configuration#initial-focus) once the modal opens and closes, as a selector or an element, or `null`.
+The `initialFocus` and `finalFocus` options of `config` hold the [elements to focus](configuration.md#initial-focus) once the modal opens and closes, as a selector or an element, or `null`.
 
 Once your UI has played its enter transition, call `afterEnter`, so listeners of the `after-enter` event know the modal is in place. Without a call to `afterEnter`, the event never fires.
 
@@ -109,7 +109,7 @@ import { HeadlessModal, ModalDescription, ModalTitle } from '@inertia-vuetify/mo
 
 ### Loading State
 
-An [instant modal](/prefetching#instant-modals) opens before its page arrives, and renders the loading component until then. The built-in loading component renders the `Modal` component. To show your own UI instead, pass a component whose root is a `HeadlessModal` to the `loading` option of the [configuration](/configuration#loading-panel). Its `loading` slot prop is `true`, so the component may render the same dialog as your other modals with a skeleton inside:
+An [instant modal](prefetching.md#instant-modals) opens before its page arrives, and renders the loading component until then. The built-in loading component renders the `Modal` component. To show your own UI instead, pass a component whose root is a `HeadlessModal` to the `loading` option of the [configuration](configuration.md#loading-panel). Its `loading` slot prop is `true`, so the component may render the same dialog as your other modals with a skeleton inside:
 
 ```vue
 <!-- MyLoadingModal.vue -->
@@ -131,4 +131,4 @@ Once the page arrives, the page's own component takes over the same modal, with 
 
 ### Kept Local Modals
 
-A [local modal](/local-modals#keeping-a-local-modal-mounted) with the `keep-mounted` prop keeps rendering its slot while it's closed, with `isOpen` and `shouldRender` set to `false`. Your UI then hides its dialog, so its content stays out of the tab order and away from screen readers until the modal opens again.
+A [local modal](local-modals.md#keeping-a-local-modal-mounted) with the `keep-mounted` prop keeps rendering its slot while it's closed, with `isOpen` and `shouldRender` set to `false`. Your UI then hides its dialog, so its content stays out of the tab order and away from screen readers until the modal opens again.

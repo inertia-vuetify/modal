@@ -86,7 +86,7 @@ createInertiaApp({
 })
 ```
 
-The `withApp` option also runs during server-side rendering, so the same change applies to your `ssr.js` file, as described in [Server-Side Rendering](/installation#server-side-rendering). To keep the `setup` function, wrap the app in `ModalRoot` instead, as described in [Custom App Mounting](/custom-app-mounting).
+The `withApp` option also runs during server-side rendering, so the same change applies to your `ssr.js` file, as described in [Server-Side Rendering](installation.md#server-side-rendering). To keep the `setup` function, wrap the app in `ModalRoot` instead, as described in [Custom App Mounting](custom-app-mounting.md).
 
 ## Closing Modals After Form Submissions
 
@@ -107,11 +107,15 @@ The `closeModal` method closes the top modal. To close every modal, pass `all: t
 return back()->closeModal(all: true);
 ```
 
-It may also close several modals with `levels`, and hand a `result` back to the code that opened them, as described in [Closing From the Server](/close-modal#closing-from-the-server). To close the modal from the form instead, such as for an endpoint that returns JSON, use [`closeOnSuccess`](/close-modal#closing-from-the-form):
+It may also close several modals with `levels`, and hand a `result` back to the code that opened them, as described in [Closing From the Server](close-modal.md#closing-from-the-server). To close the modal from the form instead, such as for an endpoint that returns JSON, use [`closeOnSuccess`](close-modal.md#closing-from-the-form):
 
 ```js
+// In setup, where useModal finds the modal
+const { closeOnSuccess } = useModal() // [!code ++]
+
+// In the submit handler
 form.post('/users') // [!code --]
-form.post('/users', useModal().closeOnSuccess()) // [!code ++]
+form.post('/users', closeOnSuccess()) // [!code ++]
 ```
 
 A form in a nested modal may submit with Inertia's `useForm` or router, and `closeModal` closes only that modal.
@@ -139,7 +143,7 @@ The `title` slot of `Modal` is replaced by the `title` and `description` props a
 </Modal>
 ```
 
-The `title` prop works as before. See [Modal Layout](/modal-layout) for the header and footer.
+The `title` prop works as before. See [Modal Layout](modal-layout.md) for the header and footer.
 
 ## Before Close
 
@@ -173,7 +177,7 @@ useModal().guard(() => form.isDirty, 'Discard your changes?') // [!code ++]
 </template>
 ```
 
-A guard asks in a Vuetify [confirm dialog](/confirm-dialogs), and also covers reloads, visits to other pages, and the Back button, as described in [Unsaved Changes](/close-modal#unsaved-changes). A callback registered with `onBeforeClose` receives an event with the `reason`, as described in [Before Close](/close-modal#before-close).
+A guard asks in a Vuetify [confirm dialog](confirm-dialogs.md), and also covers reloads, visits to other pages, and the Back button, as described in [Unsaved Changes](close-modal.md#unsaved-changes). A callback registered with `onBeforeClose` receives an event with the `reason`, as described in [Before Close](close-modal.md#before-close).
 
 In 3.x, `close()` skipped the check. To close a modal whatever its callbacks say, pass the `force` option:
 
@@ -182,7 +186,7 @@ modal.close() // [!code --]
 modal.close('programmatic', { force: true }) // [!code ++]
 ```
 
-A modal that the `Esc` key, an outside click, or a swipe doesn't close bounces as before, and emits the new [`close-prevented`](/close-modal#prevented-closes) event.
+A modal that the `Esc` key, an outside click, or a swipe doesn't close bounces as before, and emits the new [`close-prevented`](close-modal.md#prevented-closes) event.
 
 ## Changed Defaults
 
@@ -199,7 +203,7 @@ The defaults are the ones of the original package. To keep a 3.x default, set it
 | Covered modals | Blurred | Cascade | `putConfig('stack', 'blur')` |
 | Padding of the body | `pa-4 pa-sm-6` | The padding of `v-card-text` | `putConfig('modal.partClasses', { body: 'pa-4 pa-sm-6' })`, and the same for `slideover.partClasses` |
 
-Slideovers keep scrolling their body, as their `scroll` option defaults to `inside`. See [`scroll`](/configuration#scroll) and [`stack`](/configuration#stack) for the options.
+Slideovers keep scrolling their body, as their `scroll` option defaults to `inside`. See [`scroll`](configuration.md#scroll) and [`stack`](configuration.md#stack) for the options.
 
 A `putConfig` call with an object still resets the keys you leave out to their defaults.
 
@@ -207,7 +211,7 @@ A `putConfig` call with an object still resets the keys you leave out to their d
 
 **Likelihood Of Impact: Medium**
 
-The `panelClasses` and `paddingClasses` options are replaced by `partClasses`, which adds classes to each [part](/styling#part-classes) of a modal. Both options styled the element around the content, which is the `body` part:
+The `panelClasses` and `paddingClasses` options are replaced by `partClasses`, which adds classes to each [part](styling.md#part-classes) of a modal. Both options styled the element around the content, which is the `body` part:
 
 ```vue
 <Modal panel-classes="bg-surface-variant" padding-classes="pa-8"> <!-- [!code --] -->
@@ -227,7 +231,7 @@ Part classes are added to the classes of a part. The `false` value that left out
 
 **Likelihood Of Impact: Medium**
 
-The `fullscreen` option is a boolean. To fill the screen below a breakpoint, use the new [`fullscreenBelow`](/configuration#fullscreen-below) option. The largest breakpoint is named `2xl` instead of `xxl`. The `'mobile'` value and pixel widths are gone, so pick the breakpoint that fits:
+The `fullscreen` option is a boolean. To fill the screen below a breakpoint, use the new [`fullscreenBelow`](configuration.md#fullscreen-below) option. The largest breakpoint is named `2xl` instead of `xxl`. The `'mobile'` value and pixel widths are gone, so pick the breakpoint that fits:
 
 ```vue
 <Modal fullscreen="md"> <!-- [!code --] -->
@@ -239,7 +243,7 @@ putConfig('modal.fullscreen', 'xxl') // [!code --]
 putConfig('modal.fullscreenBelow', '2xl') // [!code ++]
 ```
 
-The breakpoints are still Vuetify's display thresholds, not the Tailwind widths that the documentation of the original package lists. The new [`sheetBelow`](/configuration#sheet-below) option uses the same breakpoints.
+The breakpoints are still Vuetify's display thresholds, not the Tailwind widths that the documentation of the original package lists. The new [`sheetBelow`](configuration.md#sheet-below) option uses the same breakpoints.
 
 ## Bottom Slideovers
 
@@ -252,7 +256,7 @@ In 3.x, a slideover with `position="bottom"` was a bottom sheet as wide as its `
 <Modal position="bottom" max-width="md"> <!-- [!code ++] -->
 ```
 
-For a sheet on phones, with rounded corners, a grab handle, and swipe to close, use the new [`sheetBelow`](/configuration#sheet-below) option on a modal or slideover.
+For a sheet on phones, with rounded corners, a grab handle, and swipe to close, use the new [`sheetBelow`](configuration.md#sheet-below) option on a modal or slideover.
 
 ## CSS Classes
 
@@ -268,7 +272,7 @@ The class names follow the parts of the original package. Update the selectors i
 | The title inside the header | No class | `im-modal-title` |
 | The footer, a `v-card-actions` | `im-modal-actions` | `im-modal-footer` |
 
-The `im-slideover-*` classes changed the same way. See [Available Classes](/styling#available-classes) for the full list.
+The `im-slideover-*` classes changed the same way. See [Available Classes](styling.md#available-classes) for the full list.
 
 The package no longer marks the page beneath a modal with `aria-hidden`. Vuetify's `aria-modal` attribute, focus trap, scroll blocking, and scrim apply instead. Browser tests that worked around the attribute, such as role queries that include hidden elements to reach the page beneath an open modal, may need a change.
 
@@ -295,7 +299,7 @@ On a direct visit to a modal URL, Inertia Modal 3.x rendered the base route on t
 
 The `Modal::beforeBaseRerender` and `Modal::excludeMiddlewareOnBaseUrl` methods were only needed for the subrequest, and are gone. Remove any calls to them from your service providers.
 
-The Referer header now counts as the base URL only on Inertia requests from the same origin. A direct visit, such as a refresh, a bookmark, or a link from another site, uses the URL from `baseRoute` or `baseUrl`. See [Direct Visits](/base-route-url#direct-visits) to customize the skeleton.
+The Referer header now counts as the base URL only on Inertia requests from the same origin. A direct visit, such as a refresh, a bookmark, or a link from another site, uses the URL from `baseRoute` or `baseUrl`. See [Direct Visits](base-route-url.md#direct-visits) to customize the skeleton.
 
 ## The `useModal` Function
 
@@ -319,13 +323,13 @@ console.log(modal.props.value.user) // [!code ++]
 </template>
 ```
 
-The slot props of `Modal` and the modal that `visitModal` resolves to keep plain values. As before, `useModal` returns `null` outside a modal. See [Accessing Props Using `useModal`](/modal-props#accessing-props-using-usemodal) for the properties and methods.
+The slot props of `Modal` and the modal that `visitModal` resolves to keep plain values. As before, `useModal` returns `null` outside a modal. See [Accessing Props Using `useModal`](modal-props.md#accessing-props-using-usemodal) for the properties and methods.
 
 ## The `useModalStack` Function
 
 **Likelihood Of Impact: Medium**
 
-The `useModalStack` function returns the `stack` of open modals, `visitModal`, `prefetch`, `flushPrefetchedModals`, and `closeAll`. The other members of the 3.x stack, such as `push`, `visit`, and `reset`, are gone. Use `visitModal` to open a modal, `closeAll` to close every modal, and the length of `stack` to count the modals. The `stack` is a computed ref, so read `stack.value` in your script. See [The Modal Stack](/programmatic-usage#the-modal-stack) for more.
+The `useModalStack` function returns the `stack` of open modals, `visitModal`, `prefetch`, `flushPrefetchedModals`, and `closeAll`. The other members of the 3.x stack, such as `push`, `visit`, and `reset`, are gone. Use `visitModal` to open a modal, `closeAll` to close every modal, and the length of `stack` to count the modals. The `stack` is a computed ref, so read `stack.value` in your script. See [The Modal Stack](programmatic-usage.md#the-modal-stack) for more.
 
 ## Removed Exports
 
@@ -345,7 +349,7 @@ The `appElement` configuration option is gone. Remove it from your `putConfig` c
 
 **Likelihood Of Impact: Low**
 
-The [`closeExplicitly`](/configuration#close-explicitly) option no longer sets the `persistent` prop of the `v-dialog`, and passing `persistent` in `dialog-props` is not supported. Use `closeExplicitly`, or the new [`closeOnEscape`](/configuration#close-on-escape) option next to `closeOnClickOutside`:
+The [`closeExplicitly`](configuration.md#close-explicitly) option no longer sets the `persistent` prop of the `v-dialog`, and passing `persistent` in `dialog-props` is not supported. Use `closeExplicitly`, or the new [`closeOnEscape`](configuration.md#close-on-escape) option next to `closeOnClickOutside`:
 
 ```vue
 <Modal :dialog-props="{ persistent: true }"> <!-- [!code --] -->
@@ -362,7 +366,7 @@ The server may redirect a modal request to a page that isn't a modal, such as th
 
 **Likelihood Of Impact: Low**
 
-The `close` event of `Modal`, `ModalLink`, and `ModalBtn` and the `onClose` option of `visitModal` now receive an object with the `reason` and the `result` the modal closed with, as described in [Closing With a Result](/close-modal#closing-with-a-result). The `onSuccess` callback of a modal's `reload` method now receives the modal's props after the reload.
+The `close` event of `Modal`, `ModalLink`, and `ModalBtn` and the `onClose` option of `visitModal` now receive an object with the `reason` and the `result` the modal closed with, as described in [Closing With a Result](close-modal.md#closing-with-a-result). The `onSuccess` callback of a modal's `reload` method now receives the modal's props after the reload.
 
 ## The `Modal` Class
 
@@ -374,7 +378,7 @@ The `close` event of `Modal`, `ModalLink`, and `ModalBtn` and the `onClose` opti
 
 **Likelihood Of Impact: Low**
 
-The `InertiaUI\Modal\Testing\DuskModalMacros` class is gone. Remove your `Browser::mixin` call for it. To test that a route responds with a modal, you may use the new `assertModal` assertion, as described in [Testing](/testing).
+The `InertiaUI\Modal\Testing\DuskModalMacros` class is gone. Remove your `Browser::mixin` call for it. To test that a route responds with a modal, you may use the new `assertModal` assertion, as described in [Testing](testing.md).
 
 ## Headless Mode
 
@@ -382,9 +386,9 @@ The `InertiaUI\Modal\Testing\DuskModalMacros` class is gone. Remove your `Browse
 
 A custom UI built on `HeadlessModal` keeps working with these changes:
 
-- The `modal-event` event is gone. Listen for each event by its name, as described in [Event Bus](/event-bus).
+- The `modal-event` event is gone. Listen for each event by its name, as described in [Event Bus](event-bus.md).
 - The `close` slot prop runs the before-close callbacks and returns a promise that resolves to whether the modal closed.
-- The slot has a new `afterEnter` function next to `afterLeave`. Call it once your enter transition has finished, so the `after-enter` event fires, as described in [Headless Mode](/headless-mode).
+- The slot has a new `afterEnter` function next to `afterLeave`. Call it once your enter transition has finished, so the `after-enter` event fires, as described in [Headless Mode](headless-mode.md).
 
 ## The `getMaxWidth` Function
 
@@ -401,4 +405,4 @@ getMaxWidth(width, '2xl') // [!code ++]
 
 **Likelihood Of Impact: Low**
 
-A few things of the original package work differently with Vuetify, such as the `useNativeDialog` option. The package also adds about 13 kB (gzipped) to your bundle compared to 3.x. See [Known Limits](/introduction#known-limits) for the list.
+A few things of the original package work differently with Vuetify, such as the `useNativeDialog` option. The package also adds about 13 kB (gzipped) to your bundle compared to 3.x. See [Known Limits](introduction.md#known-limits) for the list.

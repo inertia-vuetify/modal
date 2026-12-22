@@ -340,6 +340,9 @@ package's runtime dependencies itself.
   belongs to Inertia and the engine; Vuetify's `close-on-back` stays `false`.
 - Every dialog must end with `context.afterLeave()`, also one that closes
   before it was shown, or its modal stays in the stack.
+- A modal can close beneath open ones (`closeOnError`). It must not move the
+  focus then: the `isOpen` watcher hands its return target to the modal opened
+  from inside it.
 - Leave `v-dialog` props the package does not need to force out of the
   bindings (e.g. `scrim` on the top modal), so `dialogProps` and
   `InertiaModal` Vuetify defaults can apply. Content defaults must nest under

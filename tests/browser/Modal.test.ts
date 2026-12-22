@@ -2,8 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
 import { VCard } from 'vuetify/components/VCard'
+import { VCarousel, VCarouselItem } from 'vuetify/components/VCarousel'
+import { VColorPicker } from 'vuetify/components/VColorPicker'
+import { VSlider } from 'vuetify/components/VSlider'
 import { Modal, ModalLink, ModalTitle, putConfig, useModal, visitModal, type ModalRef } from '../../src'
-import { content, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, reset, stack } from './helpers'
+import { closeAll, content, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, reset, stack } from './helpers'
 
 afterEach(reset)
 
@@ -17,12 +20,13 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 500))
 
 const isFullscreen = () => overlay().classList.contains('v-dialog--fullscreen')
 
-function swipe(distance: number) {
-    const target = card()
-    const touch = (clientY: number) => new Touch({ identifier: 1, target, clientX: 200, clientY })
+function swipe(distance: number, target: Element = card(), from = 500, axis: 'x' | 'y' = 'y') {
+    const touch = (moved: number) =>
+        new Touch({ identifier: 1, target, clientX: 200 + (axis === 'x' ? moved : 0), clientY: from + (axis === 'y' ? moved : 0) })
+    const [start, end] = [touch(0), touch(distance)]
 
-    target.dispatchEvent(new TouchEvent('touchstart', { changedTouches: [touch(500)], bubbles: true }))
-    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(500 + distance)], bubbles: true }))
+    target.dispatchEvent(new TouchEvent('touchstart', { touches: [start], changedTouches: [start], bubbles: true }))
+    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [end], bubbles: true }))
 }
 
 async function openTwo(stackStyle?: string) {
@@ -364,6 +368,38 @@ describe('layout', () => {
         expect(rect(content())).toMatchObject(box)
         expect(style(card()).borderRadius).toBe('0px')
         expect(content().classList).toContain('im-slideover-dialog')
+        expect([...content().classList].filter((name) => /^im-slideover-(left|right|top|bottom)$/.test(name))).toEqual(
+            position === 'right' ? [] : [`im-slideover-${position}`],
+        )
+    })
+
+    it.each([
+        ['right', 'x', 120],
+        ['left', 'x', -120],
+        ['top', 'y', -120],
+        ['bottom', 'y', 120],
+    ] as const)('closes a %s slideover on a swipe toward its edge only', async (position, axis, distance) => {
+        mountModal({ slideover: true, position })
+        await open()
+
+        swipe(-distance, card(), 500, axis)
+        // Such as scrolling the content of a panel on the side.
+        swipe(120, card(), 500, axis === 'x' ? 'y' : 'x')
+        swipe(-120, card(), 500, axis === 'x' ? 'y' : 'x')
+        await expectStaysOpen()
+
+        swipe(distance, card(), 500, axis)
+        await expectClosed()
+    })
+
+    it('stays open on a swipe that closeExplicitly refuses, and reports it', async () => {
+        const onClosePrevented = vi.fn()
+        mountModal({ slideover: true, closeExplicitly: true, onClosePrevented })
+        await open()
+
+        swipe(120, card(), 500, 'x')
+        await expectStaysOpen()
+        expect(onClosePrevented).toHaveBeenCalledWith({ reason: 'swipe', preventedBy: 'closeExplicitly' })
     })
 
     it('keeps left slideovers on the left in right-to-left apps', async () => {
@@ -474,6 +510,41 @@ describe('sheet', () => {
         expect(document.activeElement).toBe(outside)
     })
 
+    it.each([
+        ['a drag on a slider', () => h(VSlider, { class: 'target', direction: 'vertical' }), '.v-slider__container', 120],
+        ['a drag on a color picker', () => h(VColorPicker), '.v-color-picker-canvas canvas', 120],
+        ['a tap in a carousel', () => h(VCarousel, () => h(VCarouselItem, () => h('p', { class: 'slide' }, 'Slide'))), '.slide', 0],
+        ['a drag in a text field', () => h('textarea'), 'textarea', 120],
+        ['a drag in a rich text editor', () => h('div', { contenteditable: 'true' }, [h('p', 'Text')]), '[contenteditable] p', 120],
+        ['a drag on an element that opts out', () => h('div', { 'data-inertiaui-no-swipe': '' }, [h('p', 'Map')]), 'p', 120],
+    ])('stays open on %s', async (_name, control, selector, distance) => {
+        await browser.viewport(400, 800)
+        mountModal({ sheetBelow: 'sm', content: control })
+        await open()
+
+        // An ordinary touch before it, further up: a carousel hides the start of its own touches.
+        swipe(0, card(), 100)
+        swipe(distance, overlay().querySelector(selector)!)
+        await expectStaysOpen()
+
+        swipe(120)
+        await expectClosed()
+    })
+
+    it('stays open on a drag that adjusts a text selection', async () => {
+        await browser.viewport(400, 800)
+        mountModal({ sheetBelow: 'sm' })
+        await open()
+
+        window.getSelection()!.selectAllChildren(overlay().querySelector('.im-modal-body')!)
+        swipe(120)
+        await expectStaysOpen()
+
+        window.getSelection()!.removeAllRanges()
+        swipe(120)
+        await expectClosed()
+    })
+
     it('ignores swipes when swipe to close is off', async () => {
         await browser.viewport(400, 800)
         mountModal({ sheetBelow: 'sm', swipeToClose: false })
@@ -514,6 +585,32 @@ describe('stacked modals', () => {
         await settled()
         expect(style(content(a.id)).scale).toBe('none')
         expect(card(a.id).hasAttribute('data-stack-depth')).toBe(false)
+    })
+
+    it.each([
+        ['left slideover', { slideover: true, position: 'left' }, 'calc(2.5% + 16px) 0%'],
+        ['right slideover', { slideover: true }, 'calc(-2.5% - 16px) 0%'],
+        ['bottom slideover', { slideover: true, position: 'bottom' }, '0% calc(-2.5% - 16px)'],
+        ['top slideover', { slideover: true, position: 'top' }, '0% calc(2.5% + 16px)'],
+        ['modal at the top', { position: 'top' }, '0% calc(2.5% + 16px)'],
+    ])('cascades a covered %s away from its edge', async (_name, props, translate) => {
+        mountModals([{ name: 'a', ...props }, { name: 'b' }])
+        const a = await open('#a')
+        await open('#b')
+        await settled()
+
+        expect(style(content(a.id)).translate).toBe(translate)
+    })
+
+    it('hides a modal three levels deep', async () => {
+        mountModals(['a', 'b', 'c', 'd'].map((name) => ({ name })))
+        const [a, b] = [await open('#a'), await open('#b')]
+        await open('#c')
+        await open('#d')
+        await settled()
+
+        expect(style(content(a.id)).opacity).toBe('0')
+        expect(style(content(b.id)).opacity).toBe('1')
     })
 
     it.each([
@@ -565,6 +662,33 @@ describe('options', () => {
         await expectClosed()
     })
 
+    it('takes the focus when it does not block the page, so Escape closes it from the keyboard', async () => {
+        mountModal({ blocking: false })
+        const opener = document.body.appendChild(document.createElement('button'))
+        opener.focus()
+        await open()
+        expect(overlay().contains(document.activeElement)).toBe(true)
+
+        await pressEscape()
+        await expectClosed()
+        expect(document.activeElement).toBe(opener)
+    })
+
+    it.each([
+        ['', {}],
+        [', with an initial focus', { initialFocus: '.first' }],
+    ])('leaves the focus on the page when the user moved it there before a modal that does not block it was in%s', async (_name, props) => {
+        mountModal({ blocking: false, content: () => h('button', { class: 'first' }), ...props })
+        document.body.appendChild(document.createElement('button')).focus()
+        const field = document.body.appendChild(document.createElement('input'))
+        await visitModal('#test')
+        await vi.waitFor(() => expect(overlay()).toBeTruthy())
+        field.focus()
+
+        await vi.waitFor(() => expect(overlay().querySelector('[data-inertiaui-modal-entered="true"]')).toBeTruthy())
+        expect(document.activeElement).toBe(field)
+    })
+
     it('blocks the scroll of the page beneath a modal', async () => {
         mountModal()
         document.body.style.minHeight = '3000px'
@@ -599,6 +723,28 @@ describe('options', () => {
         await pressEscape()
         await expectClosed()
         expect(document.activeElement).toBe(opener)
+    })
+
+    it('focuses the element with autofocus, unless a component focused another one', async () => {
+        const focusing = ref(false)
+        mountModal({
+            content: () => [
+                // Like the autofocus of a v-text-field, which waits until the field is visible.
+                h('input', { class: 'first', onVnodeMounted: ({ el }) => focusing.value && setTimeout(() => el!.focus(), 100) }),
+                h('input', { class: 'second', autofocus: true }),
+            ],
+        })
+        // Browsers apply autofocus themselves while nothing on the page has the focus.
+        document.body.appendChild(document.createElement('button')).focus()
+
+        await open()
+        expect(document.activeElement).toBe(overlay().querySelector('.second'))
+        closeAll()
+        await expectClosed()
+
+        focusing.value = true
+        await open()
+        expect(document.activeElement).toBe(overlay().querySelector('.first'))
     })
 
     it('focuses the initial and final focus elements', async () => {

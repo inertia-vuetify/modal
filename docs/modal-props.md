@@ -45,35 +45,35 @@ const { props } = useModal()
 </template>
 ```
 
-The `useModal` function works in every modal, including [local modals](/local-modals), and in every component the modal renders. Outside a modal, it returns `null`. Besides `props`, the object it returns holds the modal's state and methods:
+The `useModal` function works in every modal, including [local modals](local-modals.md), and in every component the modal renders. Outside a modal, it returns `null`. Besides `props`, the object it returns holds the modal's state and methods:
 
 | Property | Description |
 | --- | --- |
 | `id` | The modal's unique ID |
-| `name` | The name of a [local modal](/local-modals), or `null` |
-| `titleId` | The ID of the modal's [title](/basic-usage#title-and-description), which names the dialog |
+| `name` | The name of a [local modal](local-modals.md), or `null` |
+| `titleId` | The ID of the modal's [title](basic-usage.md#title-and-description), which names the dialog |
 | `descriptionId` | The ID of the modal's description, which describes the dialog |
 | `props` | The modal's props |
-| `config` | The [configuration](/configuration) of the modal |
+| `config` | The [configuration](configuration.md) of the modal |
 | `index` | The modal's position in the stack |
 | `isOpen` | Whether the modal is open |
 | `onTopOfStack` | Whether the modal is the top modal |
 | `shouldRender` | Whether the modal still renders, which stays `true` until it has left the stack |
-| `loading` | Whether an [instant modal](/prefetching#instant-modals) is still waiting for its page |
-| `closed` | A promise that resolves once the modal closes, with the `reason` and the [result](/close-modal#closing-with-a-result) it closed with |
-| `close` | Function to [close](/close-modal) the modal |
-| `resolve` | Function to close the modal with a [result](/close-modal#closing-with-a-result) for the code that opened it |
-| `closeOnSuccess` | Function that returns options for a form submission that [close the modal](/close-modal#closing-from-the-form) once it succeeds |
-| `onBeforeClose` | Function to register a [before-close callback](/close-modal#before-close) |
-| `guard` | Function to protect [unsaved changes](/close-modal#unsaved-changes) from closing the modal, leaving the page, and reloading |
-| `emit` | Function to [emit an event](/event-bus) to the page that opened the modal |
+| `loading` | Whether an [instant modal](prefetching.md#instant-modals) is still waiting for its page |
+| `closed` | A promise that resolves once the modal closes, with the `reason` and the [result](close-modal.md#closing-with-a-result) it closed with |
+| `close` | Function to [close](close-modal.md) the modal |
+| `resolve` | Function to close the modal with a [result](close-modal.md#closing-with-a-result) for the code that opened it |
+| `closeOnSuccess` | Function that returns options for a form submission that [close the modal](close-modal.md#closing-from-the-form) once it succeeds |
+| `onBeforeClose` | Function to register a [before-close callback](close-modal.md#before-close) |
+| `guard` | Function to protect [unsaved changes](close-modal.md#unsaved-changes) from closing the modal, leaving the page, and reloading |
+| `emit` | Function to [emit an event](event-bus.md) to the page that opened the modal |
 | `on` | Function to listen to an event |
 | `off` | Function to stop listening to an event |
-| `reload` | Function to [reload](/reload-props) the modal's props |
-| `poll` | Function to [poll](/reload-props#polling) the modal's props |
+| `reload` | Function to [reload](reload-props.md) the modal's props |
+| `poll` | Function to [poll](reload-props.md#polling) the modal's props |
 | `getParentModal` | Function to get the modal beneath this one |
 | `getChildModal` | Function to get the modal on top of this one |
 
 The `props`, `config`, `index`, `isOpen`, `onTopOfStack`, `shouldRender`, and `loading` properties are computed refs, so they stay up to date, even after you destructure them. Read their `value` in your script, such as `modal.isOpen.value`. A template unwraps a ref you destructured, like `props` in the example above, but not a ref you read from the object. The `id`, `name`, `titleId`, and `descriptionId` properties are plain values.
 
-The modal instance that [`visitModal`](/programmatic-usage#the-modal-instance) resolves to has the same properties and methods. Its state values are plain values instead of computed refs.
+The modal instance that [`visitModal`](programmatic-usage.md#the-modal-instance) resolves to has the same properties and methods. Its state values are plain values instead of computed refs.

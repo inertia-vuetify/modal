@@ -153,6 +153,7 @@ useModal().guard(() => form.isDirty, 'Discard your changes?')
 ### Confirm and alert
 
 ```js
+import { router } from '@inertiajs/vue3'
 import { alert, confirm } from '@inertia-vuetify/modal'
 
 if (await confirm({ title: 'Delete the user?', confirmText: 'Delete', variant: 'destructive' })) {
@@ -223,6 +224,7 @@ const { reason, result } = await modal.closed
 | `blocking`               | Boolean             | `true`                      | `false` leaves the page beneath usable                                |
 | `initial-focus`          | String/Element      | -                           | What to focus once the modal opens                                    |
 | `final-focus`            | String/Element      | -                           | What to focus once the modal closes, instead of the opener            |
+| `reload-on-close`        | Boolean/String/Object | `false`                   | Reload what is beneath once the user closes the modal; `'all'` reloads every open modal |
 | `portal`                 | String/Element      | `'body'`                    | The element the dialog is attached to                                 |
 | `role`                   | String              | `'dialog'`                  | `dialog` or `alertdialog`                                             |
 | `part-classes`           | Object              | `{}`                        | Classes to add per part, e.g. `{ body: 'pa-8' }`                      |
@@ -285,11 +287,11 @@ createVuetify({
 
 ### `<ModalBtn>`
 
-A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` props and the `ModalLink` props below.
+A `v-btn` rendered by `ModalLink`, with a loading state. Accepts all `v-btn` props and the `ModalLink` props below except `as`; `position`, `max-width` and `replace` go to the modal. The `default`, `prepend`, `append` and `loader` slots receive `loading`.
 
 ### `<ModalLink>`
 
-Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `navigate`, `replace`, `instant`, `progress`, `before-close`, `prefetch`, `cache-for` and `cache-tags`, and emits `@start`, `@success`, `@error`, `@close`, `@close-prevented`, `@after-enter`, `@after-leave`, `@focus`, `@blur`, `@prefetching` and `@prefetched`. Ctrl/Cmd-clicks on a link are left to the browser, so they still open a new tab.
+Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `navigate`, `replace`, `instant`, `progress`, `confirm`, `before-close`, `query-string-array-format`, `prefetch`, `cache-for` and `cache-tags`, and emits `@start`, `@success`, `@error`, `@close`, `@close-prevented`, `@after-enter`, `@after-leave`, `@focus`, `@blur`, `@prefetching` and `@prefetched`. Ctrl/Cmd-clicks on a link are left to the browser, so they still open a new tab.
 
 ### Functions
 
@@ -298,7 +300,7 @@ Besides the modal props it accepts `href`, `method`, `data`, `headers`, `as`, `n
 - `confirm(options)`, `alert(options)` - Vuetify confirm and alert dialogs
 - `putConfig(key, value)`, `getConfig(key)`, `resetConfig()` - Default configuration
 - `prefetch(url, options)`, `flushPrefetchedModals(tags)` - Prefetch cache
-- `useModalStack()` - The open modals and `closeAll()`
+- `useModalStack()` - The open modals, `reloadAll()` and `closeAll()`
 - `getMaxWidth(token)` - The width of a `max-width` value
 
 The package also exports `HeadlessModal`, `ModalRoot`, `withModal`, `Deferred`, `WhenVisible`, `InfiniteScroll` and the types of `@inertiaui/modal-vue`.
