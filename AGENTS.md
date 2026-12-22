@@ -328,6 +328,12 @@ package's runtime dependencies itself.
   report the gap. `UPSTREAM.md` lists the divergences, unsupported options,
   and open upstream issues; follow new releases with the
   `sync-inertia-modal-upstream` skill.
+- Always report a bug you find in an upstream package as an issue in its
+  repository, without asking first. Reproduce it with the upstream package
+  alone on its latest release, search open and closed issues, follow the issue
+  template, and link the issue in `UPSTREAM.md`. Vuetify takes issues only
+  through its web form (https://issues.vuetifyjs.com): give the user the
+  finished text to submit.
 - Keep the public API compatible with `@inertiaui/modal-vue` (export names,
   props, slot props, events, exposed methods). Upstream owns options and
   defaults: do not redeclare option props on `Modal` or add config defaults
