@@ -95,7 +95,8 @@ Not supported:
   the kept content).
 - When `closeOnError` closes the lowest of several modals, the page beneath can
   scroll until the others close: Vuetify gives the scroll lock to the first
-  dialog only.
+  dialog only. Plain `v-dialog`s do the same (a Vuetify bug, seen in 4.4.1, not
+  reported yet).
 - When a modal closes along with the modals on top of it, a `finalFocus` of one
   of those is ignored, and the focus returns to the opener of the lowest one.
   Upstream hands the target down.

@@ -92,8 +92,8 @@ reported.
 - Update `UPSTREAM.md` from `references/upstream-tracker-template.md`.
 - Update `README.md` and `docs/` for consumer-visible changes, and `AGENTS.md`
   for durable rules.
-- Upstream bugs found on the way: ask the user before reporting them to
-  `inertiaui/modal`.
+- Report upstream bugs found on the way, as the guardrails in `AGENTS.md`
+  describe.
 
 Report the reviewed range, each commit's decision, files changed, verification
 results, and residual risk.

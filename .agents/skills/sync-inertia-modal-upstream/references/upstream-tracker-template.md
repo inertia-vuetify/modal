@@ -43,5 +43,5 @@ Not supported:
 
 ## Residual Risk
 
-- <untested areas, unreported upstream bugs, follow-up work>
+- <untested areas, open upstream issues, follow-up work>
 ```
