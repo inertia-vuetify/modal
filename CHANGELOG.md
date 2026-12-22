@@ -1,5 +1,43 @@
 # Changelog
 
+## [4.2.0](https://github.com/inertia-vuetify/modal/compare/v4.1.0...v4.2.0) (2026-12-22)
+
+
+### Features
+
+* build on @inertiaui/modal-vue 4.3 ([242346a](https://github.com/inertia-vuetify/modal/commit/242346a6628bbc8688bf48265b1a167e944b6a31))
+* focus the element with autofocus once a modal opens ([44639f0](https://github.com/inertia-vuetify/modal/commit/44639f028de9fd3d9f564048315da8ccd99796b7))
+* type the props of ModalBtn ([0fdc8cf](https://github.com/inertia-vuetify/modal/commit/0fdc8cf031897b22bc697996d80fe79dbc3a2e4c))
+
+
+### Bug Fixes
+
+* **example:** keep the empty contact form open ([08d00ed](https://github.com/inertia-vuetify/modal/commit/08d00ed40b12b1c2d21b301af3c7f2bb0bf38a9a))
+* focus a modal that does not block the page ([2a56ecc](https://github.com/inertia-vuetify/modal/commit/2a56eccb4aa779c7d3f3289d72de484631e130b3))
+* ignore swipes on sliders, fields, and carousels in a panel ([8aa0abf](https://github.com/inertia-vuetify/modal/commit/8aa0abfcae1d6876f925ccd7f767732825ed2fff))
+* keep a disabled ModalBtn from opening its modal ([3e40b47](https://github.com/inertia-vuetify/modal/commit/3e40b477b6a04c3456293508bd546dd8cac12119))
+* keep confirm and alert dialogs from reloading the page ([d0de5a7](https://github.com/inertia-vuetify/modal/commit/d0de5a7360e71ea4d6f1d777d681e6dcef9a22a5))
+* keep ModalBtn the same element while it is disabled ([a4b2049](https://github.com/inertia-vuetify/modal/commit/a4b2049af2a9bde0eeada663d0ecef0a4a063ec5))
+* keep the focus in the open modal when one beneath it closes ([ab2e2a3](https://github.com/inertia-vuetify/modal/commit/ab2e2a362f62a049eb69c3fe663e2a92fb2720c8))
+* leave the focus the user moved while a modal comes in ([9bdd196](https://github.com/inertia-vuetify/modal/commit/9bdd19638f1c6d4bbe27b205cff4665d9407316c))
+* swap an instant modal that has no scrim without an error ([921bb91](https://github.com/inertia-vuetify/modal/commit/921bb9123ea8a8cb53449023c2e81790fd84941d))
+
+
+### Documentation
+
+* document the options of @inertiaui/modal-vue 4.3 ([80a4d2f](https://github.com/inertia-vuetify/modal/commit/80a4d2f65a456df8cb4397212dacc5a48435e75c))
+* explain custom widths and which props ModalBtn keeps ([6de0aec](https://github.com/inertia-vuetify/modal/commit/6de0aec1ab770a41fedaf551d43c7a9359440974))
+* fix samples that fail when pasted ([e72c03b](https://github.com/inertia-vuetify/modal/commit/e72c03b9644b795e6133b14876f0feecc5ab86fa))
+* make the links between the pages work on GitHub ([1801172](https://github.com/inertia-vuetify/modal/commit/1801172744e9742e142481a6ab39dffe11a483e5))
+* name the Laravel version reloadOnClose needs ([53cbbb7](https://github.com/inertia-vuetify/modal/commit/53cbbb749abbd865989708c64eac54db1eac8f31))
+* record two known gaps in UPSTREAM.md ([f42d587](https://github.com/inertia-vuetify/modal/commit/f42d58790594e9cd32a0da7b038adfa295e303a3))
+
+
+### Miscellaneous Chores
+
+* **demo:** update the dependencies ([7181b09](https://github.com/inertia-vuetify/modal/commit/7181b092ceec5e691d33cd48a561e943899d07d0))
+* update the development dependencies ([6317c69](https://github.com/inertia-vuetify/modal/commit/6317c698e0ba432b020d3f640728f50f4b3e6e21))
+
 ## [4.1.0](https://github.com/inertia-vuetify/modal/compare/v4.0.0...v4.1.0) (2026-12-10)
 
 
