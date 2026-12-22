@@ -332,8 +332,8 @@ package's runtime dependencies itself.
   repository, without asking first. Reproduce it with the upstream package
   alone on its latest release, search open and closed issues, follow the issue
   template, and link the issue in `UPSTREAM.md`. Vuetify takes issues only
-  through its web form (https://issues.vuetifyjs.com): give the user the
-  finished text to submit.
+  through its web form (https://issues.vuetifyjs.com): fill it in the user's
+  browser with a playground link. The user only signs in to GitHub when needed.
 - Keep the public API compatible with `@inertiaui/modal-vue` (export names,
   props, slot props, events, exposed methods). Upstream owns options and
   defaults: do not redeclare option props on `Modal` or add config defaults
