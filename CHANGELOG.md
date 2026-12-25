@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.2.1](https://github.com/inertia-vuetify/modal/compare/v4.2.0...v4.2.1) (2026-12-22)
+
+
+### Documentation
+
+* **agents:** always report upstream bugs ([ca6a81d](https://github.com/inertia-vuetify/modal/commit/ca6a81df81f2d82bb83bb46a28b3431cd6ce518b))
+* **agents:** link the Vuetify scroll lock issue ([a3c2dfa](https://github.com/inertia-vuetify/modal/commit/a3c2dfac7e04ccfde85b7f82d4550e687320b7bc))
+
 ## [4.2.0](https://github.com/inertia-vuetify/modal/compare/v4.1.0...v4.2.0) (2026-12-22)
 
 
