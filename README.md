@@ -1,5 +1,9 @@
 # @inertia-vuetify/modal
 
+[![Latest Version on npm](https://img.shields.io/npm/v/@inertia-vuetify/modal.svg?style=for-the-badge)](https://www.npmjs.com/package/@inertia-vuetify/modal)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/inertia-vuetify/modal/ci.yml?branch=master&label=tests&style=for-the-badge)](https://github.com/inertia-vuetify/modal/actions?query=workflow%3ACI+branch%3Amaster)
+[![Total Downloads](https://img.shields.io/npm/dt/@inertia-vuetify/modal.svg?style=for-the-badge)](https://www.npmjs.com/package/@inertia-vuetify/modal)
+
 Open any Inertia.js route in a Vuetify modal, slideover, or bottom sheet without changing your routes or controllers. The package is the Vuetify frontend for [Inertia Modal](https://inertiaui.com/inertia-modal/docs): it builds on [`@inertiaui/modal-vue`](https://github.com/inertiaui/modal) 4, re-exports its engine, and replaces its Tailwind components with a `v-dialog` and `v-card`. On the server, you use the [`inertiaui/modal`](https://github.com/inertiaui/modal) Laravel package as it is.
 
 Try it in the [live demo](https://modal-ary.pages.dev).
