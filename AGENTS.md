@@ -52,6 +52,7 @@ bun run lint          # oxlint
 bun run format:check  # oxfmt; `bun run format` writes
 bun run typecheck     # vue-tsc
 bun run test          # Vitest unit + browser projects
+bun run test tests/browser/ModalBtn.test.ts  # one test file
 ```
 
 Root package build (library bundle, then `vue-tsc` declarations into `dist/`):
@@ -141,7 +142,7 @@ npm run test:e2e
   declarations from them; do not hand-write `.d.ts` files.
 - Use ESM syntax and preserve `"type": "module"` in root `package.json`.
 - Treat `src/index.ts` as the public API; new public helpers/components need an
-  explicit export there. Types come from `@inertiaui/modal-vue`.
+  explicit export there. Types come from `@inertiaui/modal-vue/headless`.
 - Import Vuetify components explicitly (`vuetify/components/VDialog`) and use
   PascalCase tags in package SFCs. The built `dist` cannot rely on global
   registration or `vite-plugin-vuetify` auto-imports in consumer apps.
@@ -375,7 +376,7 @@ package's runtime dependencies itself.
 ## Extensibility Hooks
 
 - Public exports live in `src/index.ts`; types come from
-  `@inertiaui/modal-vue`.
+  `@inertiaui/modal-vue/headless`.
 - Apps set up with `createInertiaApp({ withApp(app, options) { app.use(vuetify); withModal(app, options) } })`,
   or wrap their root in `ModalRoot`.
 - `getConfig` is upstream's; `putConfig` and `resetConfig` are the wrappers in
