@@ -1,5 +1,21 @@
 # Changelog
 
+## [4.2.2](https://github.com/inertia-vuetify/modal/compare/v4.2.1...v4.2.2) (2026-12-27)
+
+
+### Documentation
+
+* add badges to the README ([3b9434c](https://github.com/inertia-vuetify/modal/commit/3b9434c0743b7121ab5796ce3272a1b8474f8c42))
+* add badges to the README ([36192ab](https://github.com/inertia-vuetify/modal/commit/36192ab63ac915680d8c708cc70b475ef6e5b972))
+* **agents:** drop what the repository or other sections already say ([9482181](https://github.com/inertia-vuetify/modal/commit/94821812623a6efc022a2f56e1c12da3dc651f71))
+* **agents:** name the single test file command and the types entry ([9d30cc5](https://github.com/inertia-vuetify/modal/commit/9d30cc5ff76aa247ed4e490bf5307456314c9e92))
+
+
+### Miscellaneous Chores
+
+* ignore per-user agent files and leave agent files out of archives ([99c18d9](https://github.com/inertia-vuetify/modal/commit/99c18d93980cd2647395399a691cef89821426f4))
+* tidy the agent files and ignore per-user ones ([f984147](https://github.com/inertia-vuetify/modal/commit/f984147d30c1ef06b3fbccc12303be1d2c3ebb20))
+
 ## [4.2.1](https://github.com/inertia-vuetify/modal/compare/v4.2.0...v4.2.1) (2026-12-22)
 
 
