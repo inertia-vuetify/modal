@@ -24,11 +24,6 @@ demo app for integration testing and manual verification.
 - `src/` - Published TypeScript package source and public exports.
 - `tests/unit/` - Vitest tests that run in Node (`getMaxWidth`, SSR render).
 - `tests/browser/` - Vitest browser-mode tests that run in headless Chromium.
-- `bun.lock` - Root Bun lockfile for the package workspace.
-- `package.json` - Package metadata, npm exports, peer deps, and build scripts.
-- `release-please-config.json` / `.release-please-manifest.json` - Release
-  Please manifest config for changelog/versioning.
-- `vite.config.ts` - Root Vite library build and Vitest projects.
 
 ## Build & Development Commands
 
@@ -52,6 +47,7 @@ bun run lint          # oxlint
 bun run format:check  # oxfmt; `bun run format` writes
 bun run typecheck     # vue-tsc
 bun run test          # Vitest unit + browser projects
+bun run test tests/browser/ModalBtn.test.ts  # one test file
 ```
 
 Root package build (library bundle, then `vue-tsc` declarations into `dist/`):
@@ -141,7 +137,7 @@ npm run test:e2e
   declarations from them; do not hand-write `.d.ts` files.
 - Use ESM syntax and preserve `"type": "module"` in root `package.json`.
 - Treat `src/index.ts` as the public API; new public helpers/components need an
-  explicit export there. Types come from `@inertiaui/modal-vue`.
+  explicit export there. Types come from `@inertiaui/modal-vue/headless`.
 - Import Vuetify components explicitly (`vuetify/components/VDialog`) and use
   PascalCase tags in package SFCs. The built `dist` cannot rely on global
   registration or `vite-plugin-vuetify` auto-imports in consumer apps.
@@ -374,39 +370,9 @@ package's runtime dependencies itself.
 
 ## Extensibility Hooks
 
-- Public exports live in `src/index.ts`; types come from
-  `@inertiaui/modal-vue`.
 - Apps set up with `createInertiaApp({ withApp(app, options) { app.use(vuetify); withModal(app, options) } })`,
   or wrap their root in `ModalRoot`.
-- `getConfig` is upstream's; `putConfig` and `resetConfig` are the wrappers in
-  `src/config.ts`.
 - `ModalLink` renders any tag or component (`as`, with every slot);
   `ModalBtn` is the Vuetify button variant with a loading state.
-- `Modal` accepts upstream's `ModalProps` plus `title`, `description`,
-  `dialogProps`, and `cardProps`, and the `default`, `header`, and `footer`
-  slots.
 - `createVuetify({ defaults: { InertiaModal: { VDialog: { ... } } } })` styles
   all modals without affecting other dialogs.
-- `getMaxWidth()` is the width helper in `src/maxWidth.ts`.
-- Demo app Vite aliases can be adjusted in `demo-app/vite.config.ts` when
-  testing source versus built package behavior; keep `tsconfig.json` `paths`
-  in sync.
-- Environment variables follow Laravel/Vite conventions in `demo-app/.env*`,
-  including `VITE_APP_NAME`.
-
-## Further Reading
-
-- [README.md](README.md)
-- [UPSTREAM.md](UPSTREAM.md)
-- [CHANGELOG.md](CHANGELOG.md)
-- [docs/introduction.md](docs/introduction.md)
-- [docs/upgrade-guide.md](docs/upgrade-guide.md)
-- [docs/installation.md](docs/installation.md)
-- [docs/basic-usage.md](docs/basic-usage.md)
-- [docs/configuration.md](docs/configuration.md)
-- [docs/close-modal.md](docs/close-modal.md)
-- [docs/styling.md](docs/styling.md)
-- [docs/modal-props.md](docs/modal-props.md)
-- [docs/nested-stacked-modals.md](docs/nested-stacked-modals.md)
-- [docs/headless-mode.md](docs/headless-mode.md)
-- [example/README.md](example/README.md)
