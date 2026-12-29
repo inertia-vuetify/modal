@@ -13,10 +13,10 @@ renderer in `src/`.
 - Repository: https://github.com/inertiaui/modal.git
 - Branch: 4.x
 - Dependency range: `@inertiaui/modal-vue ^4.3.0`
-- Reviewed commit: `039d6ddffaa9fab1e6d5b5c52cec41848dda0901`
-- Reviewed commit title: `4.3.0`
-- Reviewed at: `2026-12-22`
-- Matches release: `inertiaui/modal` and `@inertiaui/modal-vue` 4.3.0
+- Reviewed commit: `a53fe39dd6e08b136baed038572add81b02a3e56`
+- Reviewed commit title: `4.3.1`
+- Reviewed at: `2026-12-29`
+- Matches release: `inertiaui/modal` and `@inertiaui/modal-vue` 4.3.1
 
 ## Divergences
 
@@ -47,9 +47,6 @@ Everything here is presentation. `src/` replaces upstream's styled `Modal`,
   entry has neither, so `config.ts` sets them as the `alertDialog` and
   `loading` config defaults, and its `putConfig`/`resetConfig` wrappers keep
   them after an object-form `putConfig` or a reset.
-- The dialog of `confirm()`/`alert()` ignores a global `reloadOnClose`. Upstream's
-  dialog does not override it, so answering one there reloads what is beneath
-  (seen in 4.3.0, [#347](https://github.com/inertiaui/modal/issues/347)).
 - Local additions: `dialogProps` and `cardProps` on `Modal`, `ModalBtn`,
   `InertiaModal` Vuetify defaults, the `getMaxWidth` export.
 
@@ -62,25 +59,18 @@ Not supported:
 
 ## Last Review
 
-- Range: 4.1.0 to 4.3.0.
-- Adopted from 4.2.0 and 4.3.0, all in the engine: `reloadOnClose`,
-  `useModalStack().reloadAll()`, `closeOnError`, the poll `background` option,
-  and the `location` event of modal requests. Documented in `docs/`.
-- `closeOnError` closes a modal beneath open ones, which the renderer did not
-  expect: the focus stays in the modal above, and the closed one hands on where
-  it goes afterwards, like upstream's `focusAfterLeave`.
-- Documented from Inertia 3.12: the `failed` slot props of `InfiniteScroll`. The
-  peer range stays at 3.11, like upstream's Vue package.
-- Local note removed: `setLayoutProps` with `withModal` (#305) only failed with
-  the React adapter; upstream tests it with Vue's `ModalRoot`.
-- Skipped: the React package, the Rust and Go backends, upstream's docs site and
-  CI. No presentation file changed in this range.
+- Range: 4.3.0 to 4.3.1.
+- Adopted: none. The one Vue change makes upstream's `AlertDialog` ignore a
+  global `reloadOnClose` (#347, #351), which ours already did. That divergence
+  is gone.
+- Skipped: the React package, the Rust and Go backends with their docs, the
+  changelog, and CI. The engine, `php/`, and the dependency ranges did not change.
 
 ## Verification
 
 - [x] Commands in the skill's `references/upgrade-checklist.md`, including the
-  SSR e2e check through lerd's `ssr` worker
-- [x] Visual pass of `example/`, light and dark, desktop and phone
+  SSR e2e check
+- [ ] Visual pass of `example/`: last done for 4.3.0; nothing visible changed since
 - [ ] Visual pass of `demo-app/`: last done for 4.1.0; its e2e suite passes
 
 ## Residual Risk

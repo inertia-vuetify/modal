@@ -14,6 +14,7 @@ const dialog = async () => {
 }
 
 const click = (selector: string) => userEvent.click(overlay().querySelector(selector)!)
+const clickScrim = () => userEvent.click(overlay().querySelector('.v-overlay__scrim')!, { position: { x: 5, y: 5 } })
 
 describe('confirm', () => {
     it('asks in a Vuetify alert dialog and focuses cancel', async () => {
@@ -67,16 +68,18 @@ describe('confirm', () => {
 
 describe('a reload on close for every modal', () => {
     it.each([
-        ['cancelling a confirm', () => confirm('Sure?'), '.im-alert-dialog-cancel'],
-        ['confirming', () => confirm('Sure?'), '.im-alert-dialog-action'],
-        ['dismissing an alert', () => alert('Saved'), '.im-alert-dialog-action'],
-    ])('does not run after %s', async (_name, ask, button) => {
+        ['cancelling a confirm', () => confirm('Sure?'), () => click('.im-alert-dialog-cancel')],
+        ['pressing Escape', () => confirm('Sure?'), () => userEvent.keyboard('{Escape}')],
+        ['clicking the scrim', () => confirm('Sure?'), clickScrim],
+        ['confirming', () => confirm('Sure?'), () => click('.im-alert-dialog-action')],
+        ['dismissing an alert', () => alert('Saved'), () => click('.im-alert-dialog-action')],
+    ])('does not run after %s', async (_name, ask, close) => {
         putConfig('reloadOnClose', true)
         mountModals()
         const answer = ask()
         await dialog()
 
-        await click(button)
+        await close()
         await answer
         await expectClosed()
         expect(requests).toHaveLength(0)
