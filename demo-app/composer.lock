@@ -1136,16 +1136,16 @@
         },
         {
             "name": "inertiaui/modal",
-            "version": "4.3.0",
+            "version": "4.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/modal.git",
-                "reference": "039d6ddffaa9fab1e6d5b5c52cec41848dda0901"
+                "reference": "a53fe39dd6e08b136baed038572add81b02a3e56"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/modal/zipball/039d6ddffaa9fab1e6d5b5c52cec41848dda0901",
-                "reference": "039d6ddffaa9fab1e6d5b5c52cec41848dda0901",
+                "url": "https://api.github.com/repos/inertiaui/modal/zipball/a53fe39dd6e08b136baed038572add81b02a3e56",
+                "reference": "a53fe39dd6e08b136baed038572add81b02a3e56",
                 "shasum": ""
             },
             "require": {
@@ -1184,7 +1184,7 @@
             "homepage": "https://github.com/inertiaui/modal",
             "support": {
                 "issues": "https://github.com/inertiaui/modal/issues",
-                "source": "https://github.com/inertiaui/modal/tree/4.3.0"
+                "source": "https://github.com/inertiaui/modal/tree/4.3.1"
             },
             "funding": [
                 {
@@ -1192,7 +1192,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-21T17:31:12+00:00"
+            "time": "2026-12-27T18:23:25+00:00"
         },
         {
             "name": "laravel/framework",

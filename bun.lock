@@ -47,7 +47,7 @@
 
     "@inertiajs/vue3": ["@inertiajs/vue3@3.12.0", "", { "dependencies": { "@inertiajs/core": "3.12.0", "es-toolkit": "^1.33.0", "laravel-precognition": "^2.1.1" }, "peerDependencies": { "@laravel/echo-vue": "^2.0.0", "vue": "^3.0.0" }, "optionalPeers": ["@laravel/echo-vue"] }, "sha512-N1m5rHA8dm3wLM9t14AfmFS2zPQwk7Fx4DhveW0O1Do63FTB1b7ibHnM3UpM4erGnFB9nehN6O/2RvbdBMWmnQ=="],
 
-    "@inertiaui/modal-vue": ["@inertiaui/modal-vue@4.3.0", "", { "dependencies": { "@inertiaui/vanilla": "^1.15.0", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "@inertiajs/core": "^3.11.0", "@inertiajs/vue3": "^3.11.0", "vue": "^3.5.0" } }, "sha512-DKEpiwcVhv2t+ImVfj76fSZ/OsTxxCkvtMFSe7SeUqPV8ybWNYB/GqteLWaPUQ4Wu3PeYcbWVPSr7FUma2FNJQ=="],
+    "@inertiaui/modal-vue": ["@inertiaui/modal-vue@4.3.1", "", { "dependencies": { "@inertiaui/vanilla": "^1.15.0", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "@inertiajs/core": "^3.11.0", "@inertiajs/vue3": "^3.11.0", "vue": "^3.5.0" } }, "sha512-8F4D0aye0V9znuTLwWrQnCxRQdD4Xkk2E82IdxCeGBS/BCc13bOBOxuJoTvw9w2Uy/uTQzHqY1ekYqMVnh/niw=="],
 
     "@inertiaui/vanilla": ["@inertiaui/vanilla@1.15.1", "", {}, "sha512-F9iAg5fumfTekaPw9Er7Kjv2KKxzH3Gd6ls5c9JjP/gjNVZM9bQ1sga0to+cm+jvRnqtWmFvx0fHE+aRBUlpsg=="],
 
