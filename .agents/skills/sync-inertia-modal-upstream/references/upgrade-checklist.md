@@ -54,6 +54,12 @@ Without lerd, `npm run test:e2e` starts `php artisan serve` itself. With lerd,
 run it as `E2E_BASE_URL=http://modal-demo.test npm run test:e2e`; start the
 site's `ssr` worker and add `E2E_SSR=1` for the SSR check.
 
+That site serves the main checkout. To test a worktree under lerd, run
+`php artisan serve --host=0.0.0.0` and `php artisan inertia:start-ssr` in a
+throwaway container of lerd's PHP image with the worktree mounted, node on the
+`PATH`, and port 8000 published, and point `E2E_BASE_URL` at it: lerd's `php`
+runs in a container that publishes no port, so Playwright's own server times out.
+
 ## Manual Smoke
 
 When behavior changed, check in the demo app and `example/`, light and dark,
