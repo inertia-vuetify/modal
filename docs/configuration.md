@@ -515,7 +515,7 @@ putConfig('closeLabel', 'Dismiss')
 
 ### Loading Panel
 
-An [instant modal](prefetching.md#instant-modals) shows a loading panel until its page arrives: the `Modal` component, with the props of the link or the `config` option of `visitModal`, around a `v-skeleton-loader`. To show something else, set the `loading` option to a component whose root is a `Modal` or `HeadlessModal` component:
+An [instant modal](prefetching.md#instant-modals) shows a loading panel until its page arrives: the `Modal` component, with the props of the link or the `config` option of `visitModal`, with a `v-skeleton-loader` for the title and one for the content. To show something else, set the `loading` option to a component whose root is a `Modal` or `HeadlessModal` component:
 
 ```vue
 <!-- LoadingModal.vue -->
