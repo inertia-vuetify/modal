@@ -4,7 +4,7 @@ The `Modal` component renders your page in a Vuetify card. This page covers the 
 
 ## Header and Footer
 
-By default, the whole card of a modal scrolls once its content is taller than the screen, so a long form pushes its buttons out of view. To keep the header and the buttons in view, set the [`scroll`](configuration.md#scroll) prop to `inside` and pass the content of the header and footer separately, in the `header` and `footer` slots. Only the body between the header and footer then scrolls:
+By default, the whole card of a modal scrolls once its content is taller than the screen, so a long form pushes its buttons out of view. To keep the header and the buttons in view, set the [`scroll`](configuration.md#scroll) prop to `inside` and pass the content of the header and footer separately, in the `header` and `footer` slots. Only the body between the header and footer then scrolls, with a `v-divider` on either side of it:
 
 ```vue
 <script setup>

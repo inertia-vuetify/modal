@@ -38,6 +38,8 @@ Everything here is presentation. `src/` replaces upstream's styled `Modal`,
   Vuetify's sliders, color picker canvas, clock, and windows.
 - A modal the engine inserts beneath open ones (its base URL is a modal) stays
   hidden until nothing shown is open above it; upstream shows it at once.
+- A body that scrolls between the header and footer has a `v-divider` on either
+  side.
 - `partClasses` are added to the Vuetify parts; there is no class replacement
   and no `tailwind-merge` on our side.
 - `closeLabel` falls back to Vuetify's `$vuetify.close` translation while the
@@ -70,7 +72,8 @@ Not supported:
 
 - [x] Commands in the skill's `references/upgrade-checklist.md`, including the
   SSR e2e check
-- [ ] Visual pass of `example/`: last done for 4.3.0; nothing visible changed since
+- [ ] Visual pass of `example/`: last done for 4.3.0; the confirm dialog,
+  loading panel, header, and dividers changed since
 - [ ] Visual pass of `demo-app/`: last done for 4.1.0; its e2e suite passes
 
 ## Residual Risk

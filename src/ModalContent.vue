@@ -12,6 +12,7 @@ import { computed, provide, reactive, ref, useTemplateRef, watch, watchEffect, t
 import { useDefaults, useDisplay, useRtl, type Anchor } from 'vuetify'
 import { VCard, VCardText } from 'vuetify/components/VCard'
 import { VDialog } from 'vuetify/components/VDialog'
+import { VDivider } from 'vuetify/components/VDivider'
 import { Touch as vTouch } from 'vuetify/directives/touch'
 import CloseButton from './CloseButton.vue'
 import { getMaxWidth } from './maxWidth'
@@ -88,6 +89,9 @@ const transition =
         : fullscreen.value
           ? 'dialog-bottom-transition'
           : undefined
+
+// Only the body scrolls, between the header and footer.
+const scrollable = computed(() => config.value.scroll === 'inside' || sheet.value)
 
 const layout = computed(() => {
     const { maxWidth, position } = config.value
@@ -184,13 +188,12 @@ const attach = computed(() => {
 })
 
 const bindings = computed(() => {
-    const { blocking, scroll } = config.value
+    const { blocking } = config.value
 
     return {
         ...layout.value,
         transition,
-        // Only the body scrolls, between the header and footer.
-        scrollable: scroll === 'inside' || sheet.value || undefined,
+        scrollable: scrollable.value || undefined,
         attach: attach.value,
         // A kept local modal stays mounted while it is closed.
         eager: modal.keepMounted || undefined,
@@ -465,9 +468,14 @@ if (takesOver) {
                 <CloseButton />
             </div>
 
+            <!-- Marks where the content scrolls away, like Vuetify's own scrollable dialogs. -->
+            <VDivider v-if="scrollable && slots.default && (title || description || slots.header)" />
+
             <VCardText v-if="slots.default" :class="[`im-${type}-body`, config.partClasses.body]">
                 <slot />
             </VCardText>
+
+            <VDivider v-if="scrollable && slots.default && slots.footer" />
 
             <ModalFooter v-if="slots.footer">
                 <slot name="footer" />

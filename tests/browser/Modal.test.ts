@@ -328,6 +328,25 @@ describe('header and footer', () => {
         expect(rect(header).top).toBe(top)
         expect(rect(overlay().querySelector('.im-modal-footer')!).bottom).toBeLessThanOrEqual(innerHeight)
     })
+
+    it('divides a body that scrolls from the header and footer', async () => {
+        const parts = { title: 'Title', content: 'Body', footer: () => 'Footer' }
+        mountModals([
+            { name: 'outside', ...parts },
+            { name: 'inside', ...parts, scroll: 'inside' },
+            { name: 'slideover', ...parts, slideover: true },
+            { name: 'body', content: 'Body', slideover: true },
+        ])
+
+        for (const [name, dividers] of Object.entries({ outside: 0, inside: 2, slideover: 2, body: 0 })) {
+            await open(`#${name}`)
+            expect(overlay().querySelectorAll('.v-divider')).toHaveLength(dividers)
+            // The label of an outlined field sticks out of its top, which a body that scrolls would cut off.
+            expect(parseFloat(style(overlay().querySelector('.v-card-text')!).paddingTop)).toBe(dividers || name === 'body' ? 16 : 0)
+            closeAll(true)
+            await expectClosed()
+        }
+    })
 })
 
 describe('layout', () => {
