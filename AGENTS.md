@@ -359,7 +359,10 @@ package's runtime dependencies itself.
   styles, inline styles, and Vuetify utility classes. Vuetify dialog content is
   teleported, so any consumer CSS must use global selectors.
 - `partClasses` are added to Vuetify parts; do not import `tailwind-merge` or
-  upstream's Tailwind class defaults.
+  upstream's Tailwind class defaults. Vuetify's utility classes are `!important`
+  and beat an app's part classes and its CSS for the `im-` classes, so do not put
+  spacing utilities on the parts themselves: use a wrapper inside the part, and
+  leave its padding out when the app sets classes for that part.
 - Preserve stacked-modal behavior: only the top modal gets a scrim, covered
   modals are `aria-hidden` and ignore outside clicks (stacked dialogs render
   beside each other, so Vuetify treats a click in a child as outside its

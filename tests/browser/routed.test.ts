@@ -6,6 +6,8 @@ import { closeAll, content, entered, expectClosed, mountModals, open, overlay, r
 
 afterEach(reset)
 
+const rect = (selector: string) => overlay().querySelector(selector)!.getBoundingClientRect()
+
 const Page = (text: string) => defineComponent({ render: () => h(Modal, null, () => text) })
 
 describe('routed modals', () => {
@@ -19,6 +21,21 @@ describe('routed modals', () => {
 
         closeAll()
         await expectClosed()
+    })
+
+    it('lays the loading panel of an instant modal out like a modal with a title', async () => {
+        route('/slow', Page('Loaded'), { delay: 2000 })
+        mountModals()
+        visitModal('/slow', { instant: true }).catch(() => {})
+        await vi.waitFor(() => expect(document.querySelector('.im-loading')).toBeTruthy())
+        await entered(stack.value[0])
+
+        const [title, text] = ['heading', 'text'].map((bone) => rect(`.v-skeleton-loader__${bone}`))
+
+        // The close button sits beside the title, and both skeletons start where the content will.
+        expect(rect('.im-modal-header').bottom).toBeGreaterThan(rect('.im-close-button').bottom)
+        expect(title.right).toBeLessThan(rect('.im-close-button').left)
+        expect([title.left, text.left]).toEqual([rect('.v-card').left + 24, rect('.v-card').left + 24])
     })
 
     it('swaps the loading panel of an instant modal for its page without a second entrance', async () => {

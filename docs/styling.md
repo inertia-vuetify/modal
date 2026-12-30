@@ -159,7 +159,7 @@ The elements of a modal have their own class names, so you may target them in yo
 | `im-slideover-footer` | The footer of the slideover |
 | `im-sheet-handle` | The grab handle at the top of a [bottom sheet](configuration.md#sheet-below) |
 | `im-close-button` | The close button |
-| `im-loading` | The `v-skeleton-loader` of the default [loading panel](configuration.md#loading-panel) |
+| `im-loading` | The `v-skeleton-loader` in the body of the default [loading panel](configuration.md#loading-panel) |
 | `im-alert-dialog-action`, `im-alert-dialog-cancel` | The buttons of the [confirm and alert dialogs](confirm-dialogs.md) |
 | `im-skeleton` | The default [skeleton](base-route-url.md#skeleton) beneath a modal you open with its URL |
 
