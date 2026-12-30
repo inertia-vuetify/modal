@@ -454,13 +454,16 @@ if (takesOver) {
                 aria-hidden="true"
             />
 
-            <ModalHeader v-if="title || description || slots.header">
+            <ModalHeader v-if="title || description || slots.header" class="align-start">
                 <ModalTitle v-if="title">{{ title }}</ModalTitle>
                 <ModalDescription v-if="description">{{ description }}</ModalDescription>
                 <slot name="header" />
 
+                <!-- On the first line of the title, with its icon at the edge of the content. -->
                 <template v-if="config.closeButton" #append>
-                    <CloseButton />
+                    <div class="my-n1 me-n2">
+                        <CloseButton />
+                    </div>
                 </template>
             </ModalHeader>
 

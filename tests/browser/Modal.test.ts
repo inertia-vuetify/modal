@@ -13,6 +13,7 @@ afterEach(reset)
 const pressEscape = () => userEvent.keyboard('{Escape}')
 const clickBackdrop = (id?: string) => userEvent.click(overlay(id).querySelector('.v-overlay__scrim')!, { position: { x: 5, y: 5 } })
 const rect = (el: Element) => el.getBoundingClientRect()
+const middle = (el: Element) => (rect(el).top + rect(el).bottom) / 2
 const style = (el: Element) => getComputedStyle(el)
 const card = (id?: string) => overlay(id).querySelector('.v-card')!
 const longContent = { render: () => Array.from({ length: 100 }, (_, i) => h('p', `Line ${i}`)) }
@@ -266,6 +267,19 @@ describe('header and footer', () => {
             expect(part.scrollWidth).toBe(part.clientWidth)
             expect(rect(part).height).toBeGreaterThan(40)
         }
+    })
+
+    it('keeps the close button at the first line of a long title', async () => {
+        const positions = []
+
+        for (const title of ['Title', 'A long title that needs a few lines. '.repeat(6)]) {
+            mountModal({ title, description: 'Description' })
+            await open()
+            positions.push(middle(overlay().querySelector('.im-close-button')!) - rect(overlay().querySelector('.im-modal-title')!).top)
+            await reset()
+        }
+
+        expect(positions[0]).toBeCloseTo(positions[1], 0)
     })
 
     it('keeps naming the dialog when the title gets its own id', async () => {
