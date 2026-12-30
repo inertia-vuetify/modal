@@ -1,5 +1,21 @@
 # Changelog
 
+## [4.3.0](https://github.com/inertia-vuetify/modal/compare/v4.2.2...v4.3.0) (2026-12-30)
+
+
+### Features
+
+* make confirm and alert dialogs easier to read ([56a9516](https://github.com/inertia-vuetify/modal/commit/56a9516fa42b77bf152412d8c067b79a92da3c25))
+* refine the look of modals, confirm dialogs, and the loading panel ([c84a014](https://github.com/inertia-vuetify/modal/commit/c84a014e84de90a3b8850fca46b5ddad0e2ee946))
+* show dividers around a scrolling modal body; remove dividers you added there yourself ([6b2ee7a](https://github.com/inertia-vuetify/modal/commit/6b2ee7a7fecf5671455744b8bf36e6bc9e82433f))
+
+
+### Bug Fixes
+
+* keep the close button beside the first line of a long modal title ([ea50c71](https://github.com/inertia-vuetify/modal/commit/ea50c713e54e1deefa5067bd84a38c250cc362db))
+* lay out the loading panel of instant modals like the page that replaces it ([1cc58d3](https://github.com/inertia-vuetify/modal/commit/1cc58d3c3c23c8b76148388bfe285933e8e1c8c7))
+* stack long button texts in confirm dialogs instead of cutting them off on phones ([e148265](https://github.com/inertia-vuetify/modal/commit/e1482659b156407770c85b35d6bf47a3f469aacb))
+
 ## [4.2.2](https://github.com/inertia-vuetify/modal/compare/v4.2.1...v4.2.2) (2026-12-27)
 
 
