@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page as browser, userEvent } from 'vitest/browser'
 import { defineComponent } from 'vue'
 import { alert, confirm, putConfig, resetConfig, useModal } from '../../src'
 import { entered, expectClosed, expectStaysOpen, mountModal, mountModals, open, overlay, requests, reset, stack } from './helpers'
@@ -63,6 +63,21 @@ describe('confirm', () => {
 
         expect(el.querySelector('.im-alert-dialog-action')!.textContent).toBe('Yes')
         expect(el.querySelector('.im-alert-dialog-cancel')!.textContent).toBe('No')
+    })
+})
+
+describe('long button texts', () => {
+    it('stack inside the card on a phone', async () => {
+        await browser.viewport(390, 844)
+        mountModals()
+        confirm({ title: 'Transfer?', confirmText: 'Transfer the ownership', cancelText: 'Keep the ownership for now' })
+        const el = await dialog()
+        const card = el.querySelector('.v-card')!.getBoundingClientRect()
+        const [cancel, action] = ['cancel', 'action'].map((name) => el.querySelector(`.im-alert-dialog-${name}`)!.getBoundingClientRect())
+
+        expect(cancel.left).toBeGreaterThanOrEqual(card.left)
+        expect(action.top).toBeGreaterThanOrEqual(cancel.bottom)
+        expect(action.right).toBe(cancel.right)
     })
 })
 

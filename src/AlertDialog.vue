@@ -26,15 +26,18 @@ defineProps<{ title: string; description?: string; actionText: string; cancelTex
         :description
     >
         <template #footer="{ close, resolve }">
-            <VBtn v-if="cancelText !== undefined" class="im-alert-dialog-cancel" @click="close()">{{ cancelText }}</VBtn>
-            <VBtn
-                class="im-alert-dialog-action"
-                :color="variant === 'destructive' ? 'error' : 'primary'"
-                variant="flat"
-                @click="resolve(true)"
-            >
-                {{ actionText }}
-            </VBtn>
+            <!-- Long button texts stack instead of leaving the card, laid out like the footer around them. -->
+            <div class="d-flex flex-wrap flex-grow-1" style="justify-content: inherit; gap: inherit">
+                <VBtn v-if="cancelText !== undefined" class="im-alert-dialog-cancel" @click="close()">{{ cancelText }}</VBtn>
+                <VBtn
+                    class="im-alert-dialog-action"
+                    :color="variant === 'destructive' ? 'error' : 'primary'"
+                    variant="flat"
+                    @click="resolve(true)"
+                >
+                    {{ actionText }}
+                </VBtn>
+            </div>
         </template>
     </Modal>
 </template>
